@@ -1,0 +1,695 @@
+{
+  "name": "RA Biologic Escalation (Cimzia / Orencia / Simponi Aria)",
+  "specialty": "RHEUMATOLOGY",
+  "remarks": [
+    "RA BIOLOGIC ESCALATION SUBMODULE (v2) - Cimzia / Orencia IV / Simponi Aria IV",
+    "Called from rheumatoid_arthritis.json End_DMARD (non-remission branch). Fills the content gap that stock Synthea stops at methotrexate/prednisone.",
+    "This file only GENERATES chart content. Met/Missing/Unclear is decided later by the matcher, not here.",
+    "",
+    "CHANGES vs v1 (found while checking v1 against the Synthea Java source):",
+    " 1. v1 used \"attribute\" on MedicationOrder states - not a GMF field, silently ignored. Correct field is \"assign_to_attribute\".",
+    " 2. Biologics are now gated by FDA RA-approval date (v1 could prescribe Simponi Aria in 1999).",
+    " 3. Biologic MedicationOrders now carry a prescription.dosage block (v1 exported none).",
+    " 4. Weight/height/BMI/BP are recorded in the candidacy encounter via Synthea's own encounter/vitals submodule (LOINC 29463-7 etc.); Orencia dose tier and Simponi Aria vial count are read from that weight.",
+    " 5. Response_Outcome now sets an attribute (v1 branches were empty no-ops).",
+    " 6. Module-level specialty = RHEUMATOLOGY (see LIMITATIONS 3).",
+    "",
+    "SOURCES (retrieved 2026-11-15):",
+    " - Orencia IV adult RA dose by weight: <60 kg 500 mg (2 vials); 60-100 kg 750 mg (3); >100 kg 1,000 mg (4); 250 mg vial; infuse wk 0, 2, 4 then q4wk. FDA label https://www.accessdata.fda.gov/drugsatfda_docs/label/2021/125118s240lbl.pdf ; Table 1 as reproduced at https://www.rxlist.com/orencia-drug.htm. US approval 23 Dec 2005 (https://www.drugs.com/cdi/abatacept.html).",
+    " - Simponi Aria adult RA: 2 mg/kg IV wk 0 and 4 then q8wk, in combination with methotrexate; 50 mg/4 mL vial; 'calculate the dosage and number of vials needed' from 2 mg/kg and weight. FDA label https://www.accessdata.fda.gov/drugsatfda_docs/label/2013/125433s000lbledt.pdf ; current label https://www.drugs.com/pro/simponi-aria.html. RA approval 18 Jul 2013 (J&J release, https://s203.q4cdn.com/636242992/files/doc_news/2013/07/JNJ_News_2013_7_18_Financial_Releases.pdf).",
+    " - Cimzia adult RA: SC only; 400 mg wk 0, 2, 4 then 200 mg every other week (or 400 mg q4wk); ACR20 59% vs 14% (RA-I, wk 24). FDA label 125160s237lbl (rev 03/2019) as recorded by the previous author. RA approval 14 May 2009 (UCB release, https://www.ucb.com/sites/default/files/press_files/090514_CIMZIA_EN_2.pdf).",
+    " - RxNorm 795081 / 616015 / 1431647 and HCPCS J0717 / J0129 / J1602: inherited from v1 (NLM RxNorm browser + BenefitIQ rule records); not re-verified in this revision.",
+    " - CRP LOINC 1988-5, ESR LOINC 4537-7: standard LOINC codes.",
+    "",
+    "DATE GATES use whole calendar years, deliberately conservative (first full year after approval): Orencia >= 2006, Cimzia >= 2010, Simponi Aria >= 2014. Before 2006 the patient gets no biologic (none existed) and simply returns to the parent module.",
+    "",
+    "DERIVED / PLACEHOLDER VALUES (not sourced statistics):",
+    " - Simponi Aria vial count = ceil(2 mg/kg x weight / 50 mg). That is my arithmetic reading of 'number of vials needed'; the label excerpt retrieved does not state a rounding rule (a Kaiser order sheet says 'consider rounding to nearest 50 mg vial' - institutional, not label). Bands: <=50 kg 2 vials, <=75 3, <=100 4, <=125 5, <=150 6, <=175 7, else 8.",
+    " - Biologic choice split (1/3 each, or 1/2 each before 2014) is a placeholder, not market share.",
+    " - Concurrent methotrexate: Cimzia 50%, Orencia 50%, Simponi Aria 90% are placeholders. (Simponi Aria's FDA indication is 'in combination with methotrexate'; the 10% monotherapy share is a placeholder for real-world variation.)",
+    " - Response split uses Cimzia's label ACR20 59%/41% for ALL three drugs (placeholder; drug-specific Section 14 rates not pulled).",
+    " - CRP (2-25 mg/L) and ESR (5-40 mm/hr) are uniform random placeholders, not disease-activity-driven.",
+    "",
+    "LIMITATIONS (be aware before relying on this data):",
+    " 1. Cimzia loading doses (400 mg wk 0/2/4) are NOT modeled; the order carries the maintenance regimen (200 mg q2wk) only.",
+    " 2. Concurrent methotrexate orders carry NO dosage (no verified MTX RA dose was sourced). The base module's own MTX order has none either.",
+    " 3. RHEUMATOLOGY clinician: stock Synthea provider CSVs have no hasSpecialties flag, so every clinician is GENERAL PRACTICE and Provider.chooseClinicianList silently falls back to it. Specialty only takes effect after running add_rheumatology_clinicians.py (optional, untested here).",
+    " 4. DAS28/CDAI/SDAI/RAPID-3/PAS-II are NOT generated: no verified LOINC codes were found.",
+    " 5. Not executed in a live Synthea run here (no Gradle access). Structure was checked against the Synthea source and a state-graph checker; the first local run is the real test."
+  ],
+  "states": {
+    "Initial": {
+      "type": "Initial",
+      "direct_transition": "Biologic_Era_Check"
+    },
+    "Biologic_Era_Check": {
+      "type": "Simple",
+      "remarks": [
+        "No RA biologic existed in the US before the Orencia approval (Dec 2005): earlier patients skip escalation."
+      ],
+      "conditional_transition": [
+        {
+          "condition": {
+            "condition_type": "Date",
+            "operator": ">=",
+            "year": 2006
+          },
+          "transition": "RA_Biologic_Candidacy_Encounter"
+        },
+        {
+          "transition": "Terminal"
+        }
+      ]
+    },
+    "RA_Biologic_Candidacy_Encounter": {
+      "type": "Encounter",
+      "encounter_class": "ambulatory",
+      "reason": "Rheumatoid_Arthritis",
+      "codes": [
+        {
+          "system": "SNOMED-CT",
+          "code": "185347001",
+          "display": "Encounter for problem (procedure)"
+        }
+      ],
+      "direct_transition": "Record_Vitals"
+    },
+    "Record_Vitals": {
+      "type": "CallSubmodule",
+      "submodule": "encounter/vitals",
+      "remarks": [
+        "Records Body Weight (LOINC 29463-7), Height, BMI, BP in this encounter."
+      ],
+      "direct_transition": "Biologic_Selection_By_Date"
+    },
+    "Biologic_Selection_By_Date": {
+      "type": "Simple",
+      "conditional_transition": [
+        {
+          "condition": {
+            "condition_type": "Date",
+            "operator": ">=",
+            "year": 2014
+          },
+          "transition": "Choose_Biologic_Three"
+        },
+        {
+          "condition": {
+            "condition_type": "Date",
+            "operator": ">=",
+            "year": 2010
+          },
+          "transition": "Choose_Biologic_Two"
+        },
+        {
+          "transition": "Orencia_Weight_Check"
+        }
+      ]
+    },
+    "Choose_Biologic_Three": {
+      "type": "Simple",
+      "remarks": [
+        "PLACEHOLDER equal split."
+      ],
+      "distributed_transition": [
+        {
+          "distribution": 0.3333,
+          "transition": "Start_Cimzia"
+        },
+        {
+          "distribution": 0.3333,
+          "transition": "Orencia_Weight_Check"
+        },
+        {
+          "distribution": 0.3334,
+          "transition": "SimponiAria_Weight_Check"
+        }
+      ]
+    },
+    "Choose_Biologic_Two": {
+      "type": "Simple",
+      "remarks": [
+        "PLACEHOLDER equal split (Simponi Aria not yet approved)."
+      ],
+      "distributed_transition": [
+        {
+          "distribution": 0.5,
+          "transition": "Start_Cimzia"
+        },
+        {
+          "distribution": 0.5,
+          "transition": "Orencia_Weight_Check"
+        }
+      ]
+    },
+    "Start_Cimzia": {
+      "type": "MedicationOrder",
+      "reason": "Rheumatoid_Arthritis",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "795081",
+          "display": "Certolizumab pegol 200 MG Injection"
+        }
+      ],
+      "assign_to_attribute": "ra_biologic",
+      "prescription": {
+        "dosage": {
+          "amount": 1,
+          "frequency": 1,
+          "period": 2,
+          "unit": "weeks"
+        }
+      },
+      "direct_transition": "Cimzia_Concomitant_DMARD_Decision",
+      "remarks": [
+        "Maintenance regimen 200 mg every other week (label). Loading dose not modeled. Subcutaneous - NOT an infusion."
+      ]
+    },
+    "Cimzia_Concomitant_DMARD_Decision": {
+      "type": "Simple",
+      "remarks": [
+        "PLACEHOLDER split."
+      ],
+      "distributed_transition": [
+        {
+          "distribution": 0.5,
+          "transition": "Cimzia_Concurrent_Methotrexate"
+        },
+        {
+          "distribution": 0.5,
+          "transition": "Response_Assessment_Delay"
+        }
+      ]
+    },
+    "Cimzia_Concurrent_Methotrexate": {
+      "type": "MedicationOrder",
+      "reason": "Rheumatoid_Arthritis",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "105585",
+          "display": "Methotrexate 2.5 MG Oral Tablet"
+        }
+      ],
+      "direct_transition": "Response_Assessment_Delay"
+    },
+    "Orencia_Concomitant_DMARD_Decision": {
+      "type": "Simple",
+      "remarks": [
+        "PLACEHOLDER split."
+      ],
+      "distributed_transition": [
+        {
+          "distribution": 0.5,
+          "transition": "Orencia_Concurrent_Methotrexate"
+        },
+        {
+          "distribution": 0.5,
+          "transition": "Response_Assessment_Delay"
+        }
+      ]
+    },
+    "Orencia_Concurrent_Methotrexate": {
+      "type": "MedicationOrder",
+      "reason": "Rheumatoid_Arthritis",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "105585",
+          "display": "Methotrexate 2.5 MG Oral Tablet"
+        }
+      ],
+      "direct_transition": "Response_Assessment_Delay"
+    },
+    "SimponiAria_Concomitant_DMARD_Decision": {
+      "type": "Simple",
+      "remarks": [
+        "PLACEHOLDER split."
+      ],
+      "distributed_transition": [
+        {
+          "distribution": 0.9,
+          "transition": "SimponiAria_Concurrent_Methotrexate"
+        },
+        {
+          "distribution": 0.1,
+          "transition": "Response_Assessment_Delay"
+        }
+      ]
+    },
+    "SimponiAria_Concurrent_Methotrexate": {
+      "type": "MedicationOrder",
+      "reason": "Rheumatoid_Arthritis",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "105585",
+          "display": "Methotrexate 2.5 MG Oral Tablet"
+        }
+      ],
+      "direct_transition": "Response_Assessment_Delay"
+    },
+    "Orencia_Weight_Check": {
+      "type": "Simple",
+      "remarks": [
+        "Label tiers: <60 kg, 60-100 kg, >100 kg."
+      ],
+      "conditional_transition": [
+        {
+          "condition": {
+            "condition_type": "Vital Sign",
+            "vital_sign": "Weight",
+            "operator": "<",
+            "value": 60
+          },
+          "transition": "Start_Orencia_Under60kg"
+        },
+        {
+          "condition": {
+            "condition_type": "Vital Sign",
+            "vital_sign": "Weight",
+            "operator": "<=",
+            "value": 100
+          },
+          "transition": "Start_Orencia_60to100kg"
+        },
+        {
+          "transition": "Start_Orencia_Over100kg"
+        }
+      ]
+    },
+    "Start_Orencia_Under60kg": {
+      "type": "MedicationOrder",
+      "reason": "Rheumatoid_Arthritis",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "616015",
+          "display": "Abatacept 250 MG Injection"
+        }
+      ],
+      "assign_to_attribute": "ra_biologic",
+      "prescription": {
+        "dosage": {
+          "amount": 2,
+          "frequency": 1,
+          "period": 4,
+          "unit": "weeks"
+        }
+      },
+      "direct_transition": "Orencia_Concomitant_DMARD_Decision",
+      "remarks": [
+        "Label dose 500 mg = 2 x 250 mg vials, every 4 weeks after wk 0/2/4 induction (induction not modeled)."
+      ]
+    },
+    "Start_Orencia_60to100kg": {
+      "type": "MedicationOrder",
+      "reason": "Rheumatoid_Arthritis",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "616015",
+          "display": "Abatacept 250 MG Injection"
+        }
+      ],
+      "assign_to_attribute": "ra_biologic",
+      "prescription": {
+        "dosage": {
+          "amount": 3,
+          "frequency": 1,
+          "period": 4,
+          "unit": "weeks"
+        }
+      },
+      "direct_transition": "Orencia_Concomitant_DMARD_Decision",
+      "remarks": [
+        "Label dose 750 mg = 3 x 250 mg vials, every 4 weeks after wk 0/2/4 induction (induction not modeled)."
+      ]
+    },
+    "Start_Orencia_Over100kg": {
+      "type": "MedicationOrder",
+      "reason": "Rheumatoid_Arthritis",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "616015",
+          "display": "Abatacept 250 MG Injection"
+        }
+      ],
+      "assign_to_attribute": "ra_biologic",
+      "prescription": {
+        "dosage": {
+          "amount": 4,
+          "frequency": 1,
+          "period": 4,
+          "unit": "weeks"
+        }
+      },
+      "direct_transition": "Orencia_Concomitant_DMARD_Decision",
+      "remarks": [
+        "Label dose 1,000 mg = 4 x 250 mg vials, every 4 weeks after wk 0/2/4 induction (induction not modeled)."
+      ]
+    },
+    "SimponiAria_Weight_Check": {
+      "type": "Simple",
+      "remarks": [
+        "vials = ceil(2 mg/kg x weight / 50 mg). Derived arithmetic; see header."
+      ],
+      "conditional_transition": [
+        {
+          "condition": {
+            "condition_type": "Vital Sign",
+            "vital_sign": "Weight",
+            "operator": "<=",
+            "value": 50
+          },
+          "transition": "Start_SimponiAria_2Vials"
+        },
+        {
+          "condition": {
+            "condition_type": "Vital Sign",
+            "vital_sign": "Weight",
+            "operator": "<=",
+            "value": 75
+          },
+          "transition": "Start_SimponiAria_3Vials"
+        },
+        {
+          "condition": {
+            "condition_type": "Vital Sign",
+            "vital_sign": "Weight",
+            "operator": "<=",
+            "value": 100
+          },
+          "transition": "Start_SimponiAria_4Vials"
+        },
+        {
+          "condition": {
+            "condition_type": "Vital Sign",
+            "vital_sign": "Weight",
+            "operator": "<=",
+            "value": 125
+          },
+          "transition": "Start_SimponiAria_5Vials"
+        },
+        {
+          "condition": {
+            "condition_type": "Vital Sign",
+            "vital_sign": "Weight",
+            "operator": "<=",
+            "value": 150
+          },
+          "transition": "Start_SimponiAria_6Vials"
+        },
+        {
+          "condition": {
+            "condition_type": "Vital Sign",
+            "vital_sign": "Weight",
+            "operator": "<=",
+            "value": 175
+          },
+          "transition": "Start_SimponiAria_7Vials"
+        },
+        {
+          "transition": "Start_SimponiAria_8Vials"
+        }
+      ]
+    },
+    "Start_SimponiAria_2Vials": {
+      "type": "MedicationOrder",
+      "reason": "Rheumatoid_Arthritis",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "1431647",
+          "display": "Simponi Aria 50 MG in 4 mL Injection"
+        }
+      ],
+      "assign_to_attribute": "ra_biologic",
+      "prescription": {
+        "dosage": {
+          "amount": 2,
+          "frequency": 1,
+          "period": 8,
+          "unit": "weeks"
+        }
+      },
+      "direct_transition": "SimponiAria_Concomitant_DMARD_Decision",
+      "remarks": [
+        "2 mg/kg every 8 weeks after wk 0 and 4 (label); amount = number of 50 mg vials (derived)."
+      ]
+    },
+    "Start_SimponiAria_3Vials": {
+      "type": "MedicationOrder",
+      "reason": "Rheumatoid_Arthritis",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "1431647",
+          "display": "Simponi Aria 50 MG in 4 mL Injection"
+        }
+      ],
+      "assign_to_attribute": "ra_biologic",
+      "prescription": {
+        "dosage": {
+          "amount": 3,
+          "frequency": 1,
+          "period": 8,
+          "unit": "weeks"
+        }
+      },
+      "direct_transition": "SimponiAria_Concomitant_DMARD_Decision",
+      "remarks": [
+        "2 mg/kg every 8 weeks after wk 0 and 4 (label); amount = number of 50 mg vials (derived)."
+      ]
+    },
+    "Start_SimponiAria_4Vials": {
+      "type": "MedicationOrder",
+      "reason": "Rheumatoid_Arthritis",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "1431647",
+          "display": "Simponi Aria 50 MG in 4 mL Injection"
+        }
+      ],
+      "assign_to_attribute": "ra_biologic",
+      "prescription": {
+        "dosage": {
+          "amount": 4,
+          "frequency": 1,
+          "period": 8,
+          "unit": "weeks"
+        }
+      },
+      "direct_transition": "SimponiAria_Concomitant_DMARD_Decision",
+      "remarks": [
+        "2 mg/kg every 8 weeks after wk 0 and 4 (label); amount = number of 50 mg vials (derived)."
+      ]
+    },
+    "Start_SimponiAria_5Vials": {
+      "type": "MedicationOrder",
+      "reason": "Rheumatoid_Arthritis",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "1431647",
+          "display": "Simponi Aria 50 MG in 4 mL Injection"
+        }
+      ],
+      "assign_to_attribute": "ra_biologic",
+      "prescription": {
+        "dosage": {
+          "amount": 5,
+          "frequency": 1,
+          "period": 8,
+          "unit": "weeks"
+        }
+      },
+      "direct_transition": "SimponiAria_Concomitant_DMARD_Decision",
+      "remarks": [
+        "2 mg/kg every 8 weeks after wk 0 and 4 (label); amount = number of 50 mg vials (derived)."
+      ]
+    },
+    "Start_SimponiAria_6Vials": {
+      "type": "MedicationOrder",
+      "reason": "Rheumatoid_Arthritis",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "1431647",
+          "display": "Simponi Aria 50 MG in 4 mL Injection"
+        }
+      ],
+      "assign_to_attribute": "ra_biologic",
+      "prescription": {
+        "dosage": {
+          "amount": 6,
+          "frequency": 1,
+          "period": 8,
+          "unit": "weeks"
+        }
+      },
+      "direct_transition": "SimponiAria_Concomitant_DMARD_Decision",
+      "remarks": [
+        "2 mg/kg every 8 weeks after wk 0 and 4 (label); amount = number of 50 mg vials (derived)."
+      ]
+    },
+    "Start_SimponiAria_7Vials": {
+      "type": "MedicationOrder",
+      "reason": "Rheumatoid_Arthritis",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "1431647",
+          "display": "Simponi Aria 50 MG in 4 mL Injection"
+        }
+      ],
+      "assign_to_attribute": "ra_biologic",
+      "prescription": {
+        "dosage": {
+          "amount": 7,
+          "frequency": 1,
+          "period": 8,
+          "unit": "weeks"
+        }
+      },
+      "direct_transition": "SimponiAria_Concomitant_DMARD_Decision",
+      "remarks": [
+        "2 mg/kg every 8 weeks after wk 0 and 4 (label); amount = number of 50 mg vials (derived)."
+      ]
+    },
+    "Start_SimponiAria_8Vials": {
+      "type": "MedicationOrder",
+      "reason": "Rheumatoid_Arthritis",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "1431647",
+          "display": "Simponi Aria 50 MG in 4 mL Injection"
+        }
+      ],
+      "assign_to_attribute": "ra_biologic",
+      "prescription": {
+        "dosage": {
+          "amount": 8,
+          "frequency": 1,
+          "period": 8,
+          "unit": "weeks"
+        }
+      },
+      "direct_transition": "SimponiAria_Concomitant_DMARD_Decision",
+      "remarks": [
+        "2 mg/kg every 8 weeks after wk 0 and 4 (label); amount = number of 50 mg vials (derived)."
+      ]
+    },
+    "Response_Assessment_Delay": {
+      "type": "Delay",
+      "range": {
+        "low": 10,
+        "high": 14,
+        "unit": "weeks"
+      },
+      "remarks": [
+        "Clinical response is usually seen within ~12 weeks (per v1 sourcing)."
+      ],
+      "direct_transition": "End_Candidacy_Encounter"
+    },
+    "End_Candidacy_Encounter": {
+      "type": "EncounterEnd",
+      "direct_transition": "Response_Assessment_Encounter"
+    },
+    "Response_Assessment_Encounter": {
+      "type": "Encounter",
+      "encounter_class": "ambulatory",
+      "reason": "Rheumatoid_Arthritis",
+      "codes": [
+        {
+          "system": "SNOMED-CT",
+          "code": "185347001",
+          "display": "Encounter for problem (procedure)"
+        }
+      ],
+      "direct_transition": "CRP_Observation"
+    },
+    "CRP_Observation": {
+      "type": "Observation",
+      "category": "laboratory",
+      "unit": "mg/L",
+      "codes": [
+        {
+          "system": "LOINC",
+          "code": "1988-5",
+          "display": "C reactive protein [Mass/volume] in Serum or Plasma"
+        }
+      ],
+      "distribution": {
+        "kind": "UNIFORM",
+        "round": true,
+        "parameters": {
+          "low": 2,
+          "high": 25
+        }
+      },
+      "direct_transition": "ESR_Observation"
+    },
+    "ESR_Observation": {
+      "type": "Observation",
+      "category": "laboratory",
+      "unit": "mm/hr",
+      "codes": [
+        {
+          "system": "LOINC",
+          "code": "4537-7",
+          "display": "Erythrocyte sedimentation rate by Westergren method"
+        }
+      ],
+      "distribution": {
+        "kind": "UNIFORM",
+        "round": true,
+        "parameters": {
+          "low": 5,
+          "high": 40
+        }
+      },
+      "direct_transition": "Response_Outcome"
+    },
+    "Response_Outcome": {
+      "type": "Simple",
+      "remarks": [
+        "Cimzia label ACR20 59% (RA-I wk 24) reused for all drugs - PLACEHOLDER."
+      ],
+      "distributed_transition": [
+        {
+          "distribution": 0.59,
+          "transition": "Good_Response"
+        },
+        {
+          "distribution": 0.41,
+          "transition": "Poor_Response"
+        }
+      ]
+    },
+    "Good_Response": {
+      "type": "SetAttribute",
+      "attribute": "ra_biologic_response",
+      "value": "good",
+      "direct_transition": "End_Response_Encounter"
+    },
+    "Poor_Response": {
+      "type": "SetAttribute",
+      "attribute": "ra_biologic_response",
+      "value": "poor",
+      "direct_transition": "End_Response_Encounter"
+    },
+    "End_Response_Encounter": {
+      "type": "EncounterEnd",
+      "direct_transition": "Terminal"
+    },
+    "Terminal": {
+      "type": "Terminal"
+    }
+  },
+  "gmf_version": 1
+}

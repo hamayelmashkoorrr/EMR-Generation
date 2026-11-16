@@ -1,0 +1,20 @@
+{
+  "runID": "9fc010c9-315c-43c2-997e-6a566b1ae801",
+  "seed": 1794801355160,
+  "clinicianSeed": 1794801355160,
+  "referenceTime": "20261116",
+  "endTime": "20261116",
+  "version": "master-branch-latest\n",
+  "patientCount": 200,
+  "providerCount": 1327,
+  "payerCount": 9,
+  "javaVersion": "17.0.21",
+  "generate.thread_pool_size": -1,
+  "generatorThreads": 16,
+  "runStartTime": "2026-11-16T03:55:55Z",
+  "runTimeInSeconds": 25,
+  "exporter.years_of_history": "0",
+  "age": "45-85",
+  "state": "Massachusetts",
+  "modules": "rheumatoid_arthritis"
+}

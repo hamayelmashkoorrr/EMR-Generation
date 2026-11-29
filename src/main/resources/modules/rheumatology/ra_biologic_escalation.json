@@ -2,41 +2,31 @@
   "name": "RA Biologic Escalation (Cimzia / Orencia / Simponi Aria)",
   "specialty": "RHEUMATOLOGY",
   "remarks": [
-    "RA BIOLOGIC ESCALATION SUBMODULE (v2) - Cimzia / Orencia IV / Simponi Aria IV",
-    "Called from rheumatoid_arthritis.json End_DMARD (non-remission branch). Fills the content gap that stock Synthea stops at methotrexate/prednisone.",
-    "This file only GENERATES chart content. Met/Missing/Unclear is decided later by the matcher, not here.",
+    "RA BIOLOGIC ESCALATION SUBMODULE (v3, 2026-11). Called from rheumatoid_arthritis.json End_DMARD.",
+    "This file only GENERATES chart content. Met / not met is decided later by the matcher.",
     "",
-    "CHANGES vs v1 (found while checking v1 against the Synthea Java source):",
-    " 1. v1 used \"attribute\" on MedicationOrder states - not a GMF field, silently ignored. Correct field is \"assign_to_attribute\".",
-    " 2. Biologics are now gated by FDA RA-approval date (v1 could prescribe Simponi Aria in 1999).",
-    " 3. Biologic MedicationOrders now carry a prescription.dosage block (v1 exported none).",
-    " 4. Weight/height/BMI/BP are recorded in the candidacy encounter via Synthea's own encounter/vitals submodule (LOINC 29463-7 etc.); Orencia dose tier and Simponi Aria vial count are read from that weight.",
-    " 5. Response_Outcome now sets an attribute (v1 branches were empty no-ops).",
-    " 6. Module-level specialty = RHEUMATOLOGY (see LIMITATIONS 3).",
+    "WHAT v3 ADDS vs v2:",
+    " - Every visit is closed before any wait (v2 left the first visit open for ~3 months).",
+    " - Candidacy visit documents high activity: CDAI (LOINC 75847-4), CRP, ESR, weight.",
+    " - Infliximab step (Inflectra from 2017, Remicade before): weeks 0, 2, 6; at week 14 still high -> stopped",
+    "   with reason 'Dr stopped drugs - ineffective' (SNOMED 182841002), then the requested drug starts.",
+    " - Requested drug: one standing order (dose in mg) + one clinic administration per dose visit, including",
+    "   the loading doses (Cimzia/Orencia weeks 0, 2, 4 then every 4 weeks; Simponi Aria weeks 0, 4 then every 8).",
+    " - Simponi Aria dose never above 2 mg/kg (v2 rounded vials UP).",
+    " - Response checks at week 12 and ~24 tied to the test scenario (v2 used random labs).",
+    " - Methotrexate continues from the base module; stopped only on the paths described above.",
     "",
-    "SOURCES (retrieved 2026-11-15):",
-    " - Orencia IV adult RA dose by weight: <60 kg 500 mg (2 vials); 60-100 kg 750 mg (3); >100 kg 1,000 mg (4); 250 mg vial; infuse wk 0, 2, 4 then q4wk. FDA label https://www.accessdata.fda.gov/drugsatfda_docs/label/2021/125118s240lbl.pdf ; Table 1 as reproduced at https://www.rxlist.com/orencia-drug.htm. US approval 23 Dec 2005 (https://www.drugs.com/cdi/abatacept.html).",
-    " - Simponi Aria adult RA: 2 mg/kg IV wk 0 and 4 then q8wk, in combination with methotrexate; 50 mg/4 mL vial; 'calculate the dosage and number of vials needed' from 2 mg/kg and weight. FDA label https://www.accessdata.fda.gov/drugsatfda_docs/label/2013/125433s000lbledt.pdf ; current label https://www.drugs.com/pro/simponi-aria.html. RA approval 18 Jul 2013 (J&J release, https://s203.q4cdn.com/636242992/files/doc_news/2013/07/JNJ_News_2013_7_18_Financial_Releases.pdf).",
-    " - Cimzia adult RA: SC only; 400 mg wk 0, 2, 4 then 200 mg every other week (or 400 mg q4wk); ACR20 59% vs 14% (RA-I, wk 24). FDA label 125160s237lbl (rev 03/2019) as recorded by the previous author. RA approval 14 May 2009 (UCB release, https://www.ucb.com/sites/default/files/press_files/090514_CIMZIA_EN_2.pdf).",
-    " - RxNorm 795081 / 616015 / 1431647 and HCPCS J0717 / J0129 / J1602: inherited from v1 (NLM RxNorm browser + BenefitIQ rule records); not re-verified in this revision.",
-    " - CRP LOINC 1988-5, ESR LOINC 4537-7: standard LOINC codes.",
+    "NEEDS the RA-PA Java edits (State.java EDIT 1/5; FhirR4.java EDITS 2-5/5) for: stop reasons,",
+    "stop dates, dose units and the rheumatology specialty code in the exported FHIR.",
     "",
-    "DATE GATES use whole calendar years, deliberately conservative (first full year after approval): Orencia >= 2006, Cimzia >= 2010, Simponi Aria >= 2014. Before 2006 the patient gets no biologic (none existed) and simply returns to the parent module.",
+    "SOURCES: drug labels (Inflectra 125544, Orencia 125118, Simponi Aria 125433, Cimzia 125160, methotrexate",
+    "DailyMed); CDAI LOINC 75847-4 and activity bands (LOINC 88982-4 answer list); SNOMED stop reasons from the",
+    "HL7 reason-medication-status-codes value set. RxNorm 1790546 / 213361 / 795081 / 616015 / 1431647 / 6851.",
     "",
-    "DERIVED / PLACEHOLDER VALUES (not sourced statistics):",
-    " - Simponi Aria vial count = ceil(2 mg/kg x weight / 50 mg). That is my arithmetic reading of 'number of vials needed'; the label excerpt retrieved does not state a rounding rule (a Kaiser order sheet says 'consider rounding to nearest 50 mg vial' - institutional, not label). Bands: <=50 kg 2 vials, <=75 3, <=100 4, <=125 5, <=150 6, <=175 7, else 8.",
-    " - Biologic choice split (1/3 each, or 1/2 each before 2014) is a placeholder, not market share.",
-    " - Concurrent methotrexate: Cimzia 50%, Orencia 50%, Simponi Aria 90% are placeholders. (Simponi Aria's FDA indication is 'in combination with methotrexate'; the 10% monotherapy share is a placeholder for real-world variation.)",
-    " - Response split uses Cimzia's label ACR20 59%/41% for ALL three drugs (placeholder; drug-specific Section 14 rates not pulled).",
-    " - CRP (2-25 mg/L) and ESR (5-40 mm/hr) are uniform random placeholders, not disease-activity-driven.",
-    "",
-    "LIMITATIONS (be aware before relying on this data):",
-    " 1. Cimzia loading doses (400 mg wk 0/2/4) are NOT modeled; the order carries the maintenance regimen (200 mg q2wk) only.",
-    " 2. Concurrent methotrexate orders carry NO dosage (no verified MTX RA dose was sourced). The base module's own MTX order has none either.",
-    " 3. RHEUMATOLOGY clinician: stock Synthea provider CSVs have no hasSpecialties flag, so every clinician is GENERAL PRACTICE and Provider.chooseClinicianList silently falls back to it. Specialty only takes effect after running add_rheumatology_clinicians.py (optional, untested here).",
-    " 4. DAS28/CDAI/SDAI/RAPID-3/PAS-II are NOT generated: no verified LOINC codes were found.",
-    " 5. Not executed in a live Synthea run here (no Gradle access). Structure was checked against the Synthea source and a state-graph checker; the first local run is the real test."
+    "PLACEHOLDERS: drug split, 50/50 MTX for Cimzia/Orencia, 90/10 MTX for Simponi Aria, infliximab dose rounded",
+    "to nearest 100 mg vial, lab ranges, test-scenario rates."
   ],
+  "gmf_version": 1,
   "states": {
     "Initial": {
       "type": "Initial",
@@ -45,7 +35,7 @@
     "Biologic_Era_Check": {
       "type": "Simple",
       "remarks": [
-        "No RA biologic existed in the US before the Orencia approval (Dec 2005): earlier patients skip escalation."
+        "No RA biologic in this module existed in the US before Orencia (Dec 2005)."
       ],
       "conditional_transition": [
         {
@@ -64,7 +54,7 @@
     "RA_Biologic_Candidacy_Encounter": {
       "type": "Encounter",
       "encounter_class": "ambulatory",
-      "reason": "Rheumatoid_Arthritis",
+      "reason": "ra_condition",
       "codes": [
         {
           "system": "SNOMED-CT",
@@ -72,18 +62,725 @@
           "display": "Encounter for problem (procedure)"
         }
       ],
-      "direct_transition": "Record_Vitals"
+      "direct_transition": "Record_Vitals_Candidacy",
+      "remarks": [
+        "Rheumatology visit: still active on methotrexate, biologic needed."
+      ]
     },
-    "Record_Vitals": {
+    "Record_Vitals_Candidacy": {
       "type": "CallSubmodule",
       "submodule": "encounter/vitals",
       "remarks": [
-        "Records Body Weight (LOINC 29463-7), Height, BMI, BP in this encounter."
+        "Weight (LOINC 29463-7), height, BMI, BP for this visit."
       ],
-      "direct_transition": "Biologic_Selection_By_Date"
+      "direct_transition": "Candidacy_CDAI"
     },
-    "Biologic_Selection_By_Date": {
+    "Candidacy_CDAI": {
+      "type": "Observation",
+      "category": "survey",
+      "unit": "{score}",
+      "codes": [
+        {
+          "system": "LOINC",
+          "code": "75847-4",
+          "display": "Clinical disease activity index [CDAI]"
+        }
+      ],
+      "range": {
+        "low": 23,
+        "high": 40,
+        "decimals": 1
+      },
+      "direct_transition": "Candidacy_CRP",
+      "remarks": [
+        "High activity (>22) after 40-60 months of methotrexate = documented inadequate response."
+      ]
+    },
+    "Candidacy_CRP": {
+      "type": "Observation",
+      "category": "laboratory",
+      "unit": "mg/L",
+      "codes": [
+        {
+          "system": "LOINC",
+          "code": "1988-5",
+          "display": "C reactive protein [Mass/volume] in Serum or Plasma"
+        }
+      ],
+      "range": {
+        "low": 10,
+        "high": 30,
+        "decimals": 1
+      },
+      "direct_transition": "Candidacy_ESR"
+    },
+    "Candidacy_ESR": {
+      "type": "Observation",
+      "category": "laboratory",
+      "unit": "mm/h",
+      "codes": [
+        {
+          "system": "LOINC",
+          "code": "4537-7",
+          "display": "Erythrocyte sedimentation rate by Westergren method"
+        }
+      ],
+      "range": {
+        "low": 25,
+        "high": 60,
+        "decimals": 0
+      },
+      "direct_transition": "Infliximab_Scenario_Check"
+    },
+    "Infliximab_Scenario_Check": {
       "type": "Simple",
+      "conditional_transition": [
+        {
+          "condition": {
+            "condition_type": "Attribute",
+            "attribute": "ra_pa_test_scenario",
+            "operator": "==",
+            "value": "no_infliximab"
+          },
+          "transition": "Requested_Drug_Selection"
+        },
+        {
+          "transition": "Infliximab_Product_By_Date"
+        }
+      ]
+    },
+    "Infliximab_Product_By_Date": {
+      "type": "Simple",
+      "remarks": [
+        "Inflectra (infliximab-dyyb) US launch Nov 2016, so from 2017 the preferred biosimilar is used; before that, Remicade."
+      ],
+      "conditional_transition": [
+        {
+          "condition": {
+            "condition_type": "Date",
+            "operator": ">=",
+            "year": 2017
+          },
+          "transition": "Inflectra_Weight_Check"
+        },
+        {
+          "transition": "Remicade_Weight_Check"
+        }
+      ]
+    },
+    "Start_Inflectra_100mg": {
+      "type": "MedicationOrder",
+      "reason": "ra_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "1790546",
+          "display": "Infliximab-dyyb 100 MG Injection [Inflectra]"
+        }
+      ],
+      "chronic": true,
+      "prescription": {
+        "dosage": {
+          "amount": 100,
+          "frequency": 1,
+          "period": 8,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 8,
+          "unit": "weeks"
+        }
+      },
+      "assign_to_attribute": "ra_infliximab_order",
+      "remarks": [
+        "Infliximab 3 mg/kg IV at weeks 0, 2, 6 then every 8 weeks, with methotrexate (label). Dose = 3 mg/kg rounded to the nearest 100 mg vial (approximation)."
+      ],
+      "direct_transition": "Set_Dose_Inflectra_100mg"
+    },
+    "Set_Dose_Inflectra_100mg": {
+      "type": "SetAttribute",
+      "attribute": "ra_dose_key",
+      "value": "inflectra_100",
+      "direct_transition": "Infliximab_Dose_Wk0"
+    },
+    "Start_Inflectra_200mg": {
+      "type": "MedicationOrder",
+      "reason": "ra_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "1790546",
+          "display": "Infliximab-dyyb 100 MG Injection [Inflectra]"
+        }
+      ],
+      "chronic": true,
+      "prescription": {
+        "dosage": {
+          "amount": 200,
+          "frequency": 1,
+          "period": 8,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 8,
+          "unit": "weeks"
+        }
+      },
+      "assign_to_attribute": "ra_infliximab_order",
+      "remarks": [
+        "Infliximab 3 mg/kg IV at weeks 0, 2, 6 then every 8 weeks, with methotrexate (label). Dose = 3 mg/kg rounded to the nearest 100 mg vial (approximation)."
+      ],
+      "direct_transition": "Set_Dose_Inflectra_200mg"
+    },
+    "Set_Dose_Inflectra_200mg": {
+      "type": "SetAttribute",
+      "attribute": "ra_dose_key",
+      "value": "inflectra_200",
+      "direct_transition": "Infliximab_Dose_Wk0"
+    },
+    "Start_Inflectra_300mg": {
+      "type": "MedicationOrder",
+      "reason": "ra_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "1790546",
+          "display": "Infliximab-dyyb 100 MG Injection [Inflectra]"
+        }
+      ],
+      "chronic": true,
+      "prescription": {
+        "dosage": {
+          "amount": 300,
+          "frequency": 1,
+          "period": 8,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 8,
+          "unit": "weeks"
+        }
+      },
+      "assign_to_attribute": "ra_infliximab_order",
+      "remarks": [
+        "Infliximab 3 mg/kg IV at weeks 0, 2, 6 then every 8 weeks, with methotrexate (label). Dose = 3 mg/kg rounded to the nearest 100 mg vial (approximation)."
+      ],
+      "direct_transition": "Set_Dose_Inflectra_300mg"
+    },
+    "Set_Dose_Inflectra_300mg": {
+      "type": "SetAttribute",
+      "attribute": "ra_dose_key",
+      "value": "inflectra_300",
+      "direct_transition": "Infliximab_Dose_Wk0"
+    },
+    "Start_Inflectra_400mg": {
+      "type": "MedicationOrder",
+      "reason": "ra_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "1790546",
+          "display": "Infliximab-dyyb 100 MG Injection [Inflectra]"
+        }
+      ],
+      "chronic": true,
+      "prescription": {
+        "dosage": {
+          "amount": 400,
+          "frequency": 1,
+          "period": 8,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 8,
+          "unit": "weeks"
+        }
+      },
+      "assign_to_attribute": "ra_infliximab_order",
+      "remarks": [
+        "Infliximab 3 mg/kg IV at weeks 0, 2, 6 then every 8 weeks, with methotrexate (label). Dose = 3 mg/kg rounded to the nearest 100 mg vial (approximation)."
+      ],
+      "direct_transition": "Set_Dose_Inflectra_400mg"
+    },
+    "Set_Dose_Inflectra_400mg": {
+      "type": "SetAttribute",
+      "attribute": "ra_dose_key",
+      "value": "inflectra_400",
+      "direct_transition": "Infliximab_Dose_Wk0"
+    },
+    "Inflectra_Weight_Check": {
+      "type": "Simple",
+      "conditional_transition": [
+        {
+          "condition": {
+            "condition_type": "Vital Sign",
+            "vital_sign": "Weight",
+            "operator": "<",
+            "value": 50
+          },
+          "transition": "Start_Inflectra_100mg"
+        },
+        {
+          "condition": {
+            "condition_type": "Vital Sign",
+            "vital_sign": "Weight",
+            "operator": "<",
+            "value": 83
+          },
+          "transition": "Start_Inflectra_200mg"
+        },
+        {
+          "condition": {
+            "condition_type": "Vital Sign",
+            "vital_sign": "Weight",
+            "operator": "<",
+            "value": 117
+          },
+          "transition": "Start_Inflectra_300mg"
+        },
+        {
+          "transition": "Start_Inflectra_400mg"
+        }
+      ]
+    },
+    "Start_Remicade_100mg": {
+      "type": "MedicationOrder",
+      "reason": "ra_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "213361",
+          "display": "Infliximab 100 MG Injection [Remicade]"
+        }
+      ],
+      "chronic": true,
+      "prescription": {
+        "dosage": {
+          "amount": 100,
+          "frequency": 1,
+          "period": 8,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 8,
+          "unit": "weeks"
+        }
+      },
+      "assign_to_attribute": "ra_infliximab_order",
+      "remarks": [
+        "Infliximab 3 mg/kg IV at weeks 0, 2, 6 then every 8 weeks, with methotrexate (label). Dose = 3 mg/kg rounded to the nearest 100 mg vial (approximation)."
+      ],
+      "direct_transition": "Set_Dose_Remicade_100mg"
+    },
+    "Set_Dose_Remicade_100mg": {
+      "type": "SetAttribute",
+      "attribute": "ra_dose_key",
+      "value": "remicade_100",
+      "direct_transition": "Infliximab_Dose_Wk0"
+    },
+    "Start_Remicade_200mg": {
+      "type": "MedicationOrder",
+      "reason": "ra_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "213361",
+          "display": "Infliximab 100 MG Injection [Remicade]"
+        }
+      ],
+      "chronic": true,
+      "prescription": {
+        "dosage": {
+          "amount": 200,
+          "frequency": 1,
+          "period": 8,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 8,
+          "unit": "weeks"
+        }
+      },
+      "assign_to_attribute": "ra_infliximab_order",
+      "remarks": [
+        "Infliximab 3 mg/kg IV at weeks 0, 2, 6 then every 8 weeks, with methotrexate (label). Dose = 3 mg/kg rounded to the nearest 100 mg vial (approximation)."
+      ],
+      "direct_transition": "Set_Dose_Remicade_200mg"
+    },
+    "Set_Dose_Remicade_200mg": {
+      "type": "SetAttribute",
+      "attribute": "ra_dose_key",
+      "value": "remicade_200",
+      "direct_transition": "Infliximab_Dose_Wk0"
+    },
+    "Start_Remicade_300mg": {
+      "type": "MedicationOrder",
+      "reason": "ra_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "213361",
+          "display": "Infliximab 100 MG Injection [Remicade]"
+        }
+      ],
+      "chronic": true,
+      "prescription": {
+        "dosage": {
+          "amount": 300,
+          "frequency": 1,
+          "period": 8,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 8,
+          "unit": "weeks"
+        }
+      },
+      "assign_to_attribute": "ra_infliximab_order",
+      "remarks": [
+        "Infliximab 3 mg/kg IV at weeks 0, 2, 6 then every 8 weeks, with methotrexate (label). Dose = 3 mg/kg rounded to the nearest 100 mg vial (approximation)."
+      ],
+      "direct_transition": "Set_Dose_Remicade_300mg"
+    },
+    "Set_Dose_Remicade_300mg": {
+      "type": "SetAttribute",
+      "attribute": "ra_dose_key",
+      "value": "remicade_300",
+      "direct_transition": "Infliximab_Dose_Wk0"
+    },
+    "Start_Remicade_400mg": {
+      "type": "MedicationOrder",
+      "reason": "ra_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "213361",
+          "display": "Infliximab 100 MG Injection [Remicade]"
+        }
+      ],
+      "chronic": true,
+      "prescription": {
+        "dosage": {
+          "amount": 400,
+          "frequency": 1,
+          "period": 8,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 8,
+          "unit": "weeks"
+        }
+      },
+      "assign_to_attribute": "ra_infliximab_order",
+      "remarks": [
+        "Infliximab 3 mg/kg IV at weeks 0, 2, 6 then every 8 weeks, with methotrexate (label). Dose = 3 mg/kg rounded to the nearest 100 mg vial (approximation)."
+      ],
+      "direct_transition": "Set_Dose_Remicade_400mg"
+    },
+    "Set_Dose_Remicade_400mg": {
+      "type": "SetAttribute",
+      "attribute": "ra_dose_key",
+      "value": "remicade_400",
+      "direct_transition": "Infliximab_Dose_Wk0"
+    },
+    "Remicade_Weight_Check": {
+      "type": "Simple",
+      "conditional_transition": [
+        {
+          "condition": {
+            "condition_type": "Vital Sign",
+            "vital_sign": "Weight",
+            "operator": "<",
+            "value": 50
+          },
+          "transition": "Start_Remicade_100mg"
+        },
+        {
+          "condition": {
+            "condition_type": "Vital Sign",
+            "vital_sign": "Weight",
+            "operator": "<",
+            "value": 83
+          },
+          "transition": "Start_Remicade_200mg"
+        },
+        {
+          "condition": {
+            "condition_type": "Vital Sign",
+            "vital_sign": "Weight",
+            "operator": "<",
+            "value": 117
+          },
+          "transition": "Start_Remicade_300mg"
+        },
+        {
+          "transition": "Start_Remicade_400mg"
+        }
+      ]
+    },
+    "Infliximab_Dose_Wk0": {
+      "type": "CallSubmodule",
+      "submodule": "rheumatology/ra_biologic_dose",
+      "direct_transition": "End_Candidacy_Encounter"
+    },
+    "End_Candidacy_Encounter": {
+      "type": "EncounterEnd",
+      "direct_transition": "Wait_Infliximab_Wk2"
+    },
+    "Wait_Infliximab_Wk2": {
+      "type": "Delay",
+      "exact": {
+        "quantity": 2,
+        "unit": "weeks"
+      },
+      "direct_transition": "Infliximab_Visit_Wk2"
+    },
+    "Infliximab_Visit_Wk2": {
+      "type": "Encounter",
+      "encounter_class": "ambulatory",
+      "reason": "ra_condition",
+      "codes": [
+        {
+          "system": "SNOMED-CT",
+          "code": "185389009",
+          "display": "Follow-up visit (procedure)"
+        }
+      ],
+      "direct_transition": "Infliximab_Dose_Wk2",
+      "remarks": [
+        "Infliximab infusion, week 2."
+      ]
+    },
+    "Infliximab_Dose_Wk2": {
+      "type": "CallSubmodule",
+      "submodule": "rheumatology/ra_biologic_dose",
+      "direct_transition": "End_Infliximab_Visit_Wk2"
+    },
+    "End_Infliximab_Visit_Wk2": {
+      "type": "EncounterEnd",
+      "direct_transition": "Wait_Infliximab_Wk6"
+    },
+    "Wait_Infliximab_Wk6": {
+      "type": "Delay",
+      "exact": {
+        "quantity": 4,
+        "unit": "weeks"
+      },
+      "direct_transition": "Infliximab_Visit_Wk6"
+    },
+    "Infliximab_Visit_Wk6": {
+      "type": "Encounter",
+      "encounter_class": "ambulatory",
+      "reason": "ra_condition",
+      "codes": [
+        {
+          "system": "SNOMED-CT",
+          "code": "185389009",
+          "display": "Follow-up visit (procedure)"
+        }
+      ],
+      "direct_transition": "Infliximab_Dose_Wk6",
+      "remarks": [
+        "Infliximab infusion, week 6."
+      ]
+    },
+    "Infliximab_Dose_Wk6": {
+      "type": "CallSubmodule",
+      "submodule": "rheumatology/ra_biologic_dose",
+      "direct_transition": "End_Infliximab_Visit_Wk6"
+    },
+    "End_Infliximab_Visit_Wk6": {
+      "type": "EncounterEnd",
+      "direct_transition": "Wait_Infliximab_Wk14"
+    },
+    "Wait_Infliximab_Wk14": {
+      "type": "Delay",
+      "exact": {
+        "quantity": 8,
+        "unit": "weeks"
+      },
+      "direct_transition": "Infliximab_Assessment_Wk14"
+    },
+    "Infliximab_Assessment_Wk14": {
+      "type": "Encounter",
+      "encounter_class": "ambulatory",
+      "reason": "ra_condition",
+      "codes": [
+        {
+          "system": "SNOMED-CT",
+          "code": "185389009",
+          "display": "Follow-up visit (procedure)"
+        }
+      ],
+      "direct_transition": "Record_Vitals_Wk14",
+      "remarks": [
+        "Week 14 (when the first 8-weekly dose is due): no response to infliximab."
+      ]
+    },
+    "Record_Vitals_Wk14": {
+      "type": "CallSubmodule",
+      "submodule": "encounter/vitals",
+      "direct_transition": "Wk14_CDAI"
+    },
+    "Wk14_CDAI": {
+      "type": "Observation",
+      "category": "survey",
+      "unit": "{score}",
+      "codes": [
+        {
+          "system": "LOINC",
+          "code": "75847-4",
+          "display": "Clinical disease activity index [CDAI]"
+        }
+      ],
+      "range": {
+        "low": 23,
+        "high": 40,
+        "decimals": 1
+      },
+      "direct_transition": "Wk14_CRP",
+      "remarks": [
+        "Still high activity after a 14-week infliximab trial."
+      ]
+    },
+    "Wk14_CRP": {
+      "type": "Observation",
+      "category": "laboratory",
+      "unit": "mg/L",
+      "codes": [
+        {
+          "system": "LOINC",
+          "code": "1988-5",
+          "display": "C reactive protein [Mass/volume] in Serum or Plasma"
+        }
+      ],
+      "range": {
+        "low": 10,
+        "high": 30,
+        "decimals": 1
+      },
+      "direct_transition": "Wk14_ESR"
+    },
+    "Wk14_ESR": {
+      "type": "Observation",
+      "category": "laboratory",
+      "unit": "mm/h",
+      "codes": [
+        {
+          "system": "LOINC",
+          "code": "4537-7",
+          "display": "Erythrocyte sedimentation rate by Westergren method"
+        }
+      ],
+      "range": {
+        "low": 25,
+        "high": 60,
+        "decimals": 0
+      },
+      "direct_transition": "Combo_Scenario_Check"
+    },
+    "Combo_Scenario_Check": {
+      "type": "Simple",
+      "conditional_transition": [
+        {
+          "condition": {
+            "condition_type": "Attribute",
+            "attribute": "ra_pa_test_scenario",
+            "operator": "==",
+            "value": "combo_not_stopped"
+          },
+          "transition": "Requested_Drug_Selection",
+          "remarks": [
+            "Test scenario: infliximab is NOT stopped."
+          ]
+        },
+        {
+          "transition": "Stop_Infliximab_Ineffective"
+        }
+      ]
+    },
+    "Stop_Infliximab_Ineffective": {
+      "type": "MedicationEnd",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "1790546",
+          "display": "Infliximab-dyyb 100 MG Injection [Inflectra]"
+        },
+        {
+          "system": "RxNorm",
+          "code": "213361",
+          "display": "Infliximab 100 MG Injection [Remicade]"
+        }
+      ],
+      "reason": {
+        "system": "SNOMED-CT",
+        "code": "182841002",
+        "display": "Dr stopped drugs - ineffective"
+      },
+      "remarks": [
+        "Needs RA-PA EDIT 1/5 (State.java) for 'reason' to be stored."
+      ],
+      "direct_transition": "Requested_Drug_Selection"
+    },
+    "Requested_Drug_Selection": {
+      "type": "Simple",
+      "conditional_transition": [
+        {
+          "condition": {
+            "condition_type": "And",
+            "conditions": [
+              {
+                "condition_type": "Attribute",
+                "attribute": "ra_pa_test_scenario",
+                "operator": "==",
+                "value": "no_mtx_no_reason"
+              },
+              {
+                "condition_type": "Date",
+                "operator": ">=",
+                "year": 2014
+              }
+            ]
+          },
+          "transition": "Choose_SimponiAria",
+          "remarks": [
+            "The no-MTX scenario only makes sense for Simponi Aria (the drug that requires MTX)."
+          ]
+        },
+        {
+          "condition": {
+            "condition_type": "Attribute",
+            "attribute": "ra_pa_test_scenario",
+            "operator": "==",
+            "value": "no_mtx_no_reason"
+          },
+          "transition": "Scenario_Reset_To_Pass"
+        },
+        {
+          "transition": "Requested_Drug_By_Date"
+        }
+      ]
+    },
+    "Scenario_Reset_To_Pass": {
+      "type": "SetAttribute",
+      "attribute": "ra_pa_test_scenario",
+      "value": "pass",
+      "direct_transition": "Requested_Drug_By_Date"
+    },
+    "Requested_Drug_By_Date": {
+      "type": "Simple",
+      "remarks": [
+        "FDA RA approvals: Orencia Dec 2005, Cimzia May 2009, Simponi Aria Jul 2013 (first full year used)."
+      ],
       "conditional_transition": [
         {
           "condition": {
@@ -102,49 +799,55 @@
           "transition": "Choose_Biologic_Two"
         },
         {
-          "transition": "Orencia_Weight_Check"
+          "transition": "Choose_Orencia"
         }
       ]
     },
     "Choose_Biologic_Three": {
       "type": "Simple",
       "remarks": [
-        "PLACEHOLDER equal split."
+        "PLACEHOLDER equal split, not market share."
       ],
       "distributed_transition": [
         {
           "distribution": 0.3333,
-          "transition": "Start_Cimzia"
+          "transition": "Choose_Cimzia"
         },
         {
           "distribution": 0.3333,
-          "transition": "Orencia_Weight_Check"
+          "transition": "Choose_Orencia"
         },
         {
           "distribution": 0.3334,
-          "transition": "SimponiAria_Weight_Check"
+          "transition": "Choose_SimponiAria"
         }
       ]
     },
     "Choose_Biologic_Two": {
       "type": "Simple",
       "remarks": [
-        "PLACEHOLDER equal split (Simponi Aria not yet approved)."
+        "PLACEHOLDER equal split."
       ],
       "distributed_transition": [
         {
           "distribution": 0.5,
-          "transition": "Start_Cimzia"
+          "transition": "Choose_Cimzia"
         },
         {
           "distribution": 0.5,
-          "transition": "Orencia_Weight_Check"
+          "transition": "Choose_Orencia"
         }
       ]
     },
+    "Choose_Cimzia": {
+      "type": "SetAttribute",
+      "attribute": "ra_bio_drug",
+      "value": "cimzia",
+      "direct_transition": "Start_Cimzia"
+    },
     "Start_Cimzia": {
       "type": "MedicationOrder",
-      "reason": "Rheumatoid_Arthritis",
+      "reason": "ra_condition",
       "codes": [
         {
           "system": "RxNorm",
@@ -152,109 +855,148 @@
           "display": "Certolizumab pegol 200 MG Injection"
         }
       ],
-      "assign_to_attribute": "ra_biologic",
+      "chronic": true,
       "prescription": {
         "dosage": {
-          "amount": 1,
+          "amount": 400,
           "frequency": 1,
-          "period": 2,
+          "period": 4,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 4,
           "unit": "weeks"
         }
       },
-      "direct_transition": "Cimzia_Concomitant_DMARD_Decision",
+      "assign_to_attribute": "ra_biologic",
       "remarks": [
-        "Maintenance regimen 200 mg every other week (label). Loading dose not modeled. Subcutaneous - NOT an infusion."
-      ]
-    },
-    "Cimzia_Concomitant_DMARD_Decision": {
-      "type": "Simple",
-      "remarks": [
-        "PLACEHOLDER split."
+        "Label: 400 mg at weeks 0, 2, 4, then 200 mg every other week OR 400 mg every 4 weeks. The 400 mg every-4-weeks option is used because doses are given in clinic."
       ],
-      "distributed_transition": [
-        {
-          "distribution": 0.5,
-          "transition": "Cimzia_Concurrent_Methotrexate"
-        },
-        {
-          "distribution": 0.5,
-          "transition": "Response_Assessment_Delay"
-        }
-      ]
+      "direct_transition": "Set_Dose_Cimzia"
     },
-    "Cimzia_Concurrent_Methotrexate": {
+    "Set_Dose_Cimzia": {
+      "type": "SetAttribute",
+      "attribute": "ra_dose_key",
+      "value": "cimzia_400",
+      "direct_transition": "Optional_MTX_Decision"
+    },
+    "Choose_Orencia": {
+      "type": "SetAttribute",
+      "attribute": "ra_bio_drug",
+      "value": "orencia",
+      "direct_transition": "Orencia_Weight_Check"
+    },
+    "Start_Orencia_500mg": {
       "type": "MedicationOrder",
-      "reason": "Rheumatoid_Arthritis",
+      "reason": "ra_condition",
       "codes": [
         {
           "system": "RxNorm",
-          "code": "105585",
-          "display": "Methotrexate 2.5 MG Oral Tablet"
+          "code": "616015",
+          "display": "Abatacept 250 MG Injection"
         }
       ],
-      "direct_transition": "Response_Assessment_Delay"
-    },
-    "Orencia_Concomitant_DMARD_Decision": {
-      "type": "Simple",
-      "remarks": [
-        "PLACEHOLDER split."
-      ],
-      "distributed_transition": [
-        {
-          "distribution": 0.5,
-          "transition": "Orencia_Concurrent_Methotrexate"
+      "chronic": true,
+      "prescription": {
+        "dosage": {
+          "amount": 500,
+          "frequency": 1,
+          "period": 4,
+          "unit": "weeks",
+          "dose_unit": "mg"
         },
-        {
-          "distribution": 0.5,
-          "transition": "Response_Assessment_Delay"
+        "duration": {
+          "quantity": 4,
+          "unit": "weeks"
         }
-      ]
+      },
+      "assign_to_attribute": "ra_biologic",
+      "remarks": [
+        "Label IV: <60 kg 500 mg, 60-100 kg 750 mg, >100 kg 1,000 mg; weeks 0, 2, 4 then every 4 weeks."
+      ],
+      "direct_transition": "Set_Dose_Orencia_500mg"
     },
-    "Orencia_Concurrent_Methotrexate": {
+    "Set_Dose_Orencia_500mg": {
+      "type": "SetAttribute",
+      "attribute": "ra_dose_key",
+      "value": "orencia_500",
+      "direct_transition": "Optional_MTX_Decision"
+    },
+    "Start_Orencia_750mg": {
       "type": "MedicationOrder",
-      "reason": "Rheumatoid_Arthritis",
+      "reason": "ra_condition",
       "codes": [
         {
           "system": "RxNorm",
-          "code": "105585",
-          "display": "Methotrexate 2.5 MG Oral Tablet"
+          "code": "616015",
+          "display": "Abatacept 250 MG Injection"
         }
       ],
-      "direct_transition": "Response_Assessment_Delay"
-    },
-    "SimponiAria_Concomitant_DMARD_Decision": {
-      "type": "Simple",
-      "remarks": [
-        "PLACEHOLDER split."
-      ],
-      "distributed_transition": [
-        {
-          "distribution": 0.9,
-          "transition": "SimponiAria_Concurrent_Methotrexate"
+      "chronic": true,
+      "prescription": {
+        "dosage": {
+          "amount": 750,
+          "frequency": 1,
+          "period": 4,
+          "unit": "weeks",
+          "dose_unit": "mg"
         },
-        {
-          "distribution": 0.1,
-          "transition": "Response_Assessment_Delay"
+        "duration": {
+          "quantity": 4,
+          "unit": "weeks"
         }
-      ]
+      },
+      "assign_to_attribute": "ra_biologic",
+      "remarks": [
+        "Label IV: <60 kg 500 mg, 60-100 kg 750 mg, >100 kg 1,000 mg; weeks 0, 2, 4 then every 4 weeks."
+      ],
+      "direct_transition": "Set_Dose_Orencia_750mg"
     },
-    "SimponiAria_Concurrent_Methotrexate": {
+    "Set_Dose_Orencia_750mg": {
+      "type": "SetAttribute",
+      "attribute": "ra_dose_key",
+      "value": "orencia_750",
+      "direct_transition": "Optional_MTX_Decision"
+    },
+    "Start_Orencia_1000mg": {
       "type": "MedicationOrder",
-      "reason": "Rheumatoid_Arthritis",
+      "reason": "ra_condition",
       "codes": [
         {
           "system": "RxNorm",
-          "code": "105585",
-          "display": "Methotrexate 2.5 MG Oral Tablet"
+          "code": "616015",
+          "display": "Abatacept 250 MG Injection"
         }
       ],
-      "direct_transition": "Response_Assessment_Delay"
+      "chronic": true,
+      "prescription": {
+        "dosage": {
+          "amount": 1000,
+          "frequency": 1,
+          "period": 4,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 4,
+          "unit": "weeks"
+        }
+      },
+      "assign_to_attribute": "ra_biologic",
+      "remarks": [
+        "Label IV: <60 kg 500 mg, 60-100 kg 750 mg, >100 kg 1,000 mg; weeks 0, 2, 4 then every 4 weeks."
+      ],
+      "direct_transition": "Set_Dose_Orencia_1000mg"
+    },
+    "Set_Dose_Orencia_1000mg": {
+      "type": "SetAttribute",
+      "attribute": "ra_dose_key",
+      "value": "orencia_1000",
+      "direct_transition": "Optional_MTX_Decision"
     },
     "Orencia_Weight_Check": {
       "type": "Simple",
-      "remarks": [
-        "Label tiers: <60 kg, 60-100 kg, >100 kg."
-      ],
       "conditional_transition": [
         {
           "condition": {
@@ -263,357 +1005,1009 @@
             "operator": "<",
             "value": 60
           },
-          "transition": "Start_Orencia_Under60kg"
+          "transition": "Start_Orencia_500mg"
         },
         {
           "condition": {
             "condition_type": "Vital Sign",
             "vital_sign": "Weight",
-            "operator": "<=",
-            "value": 100
+            "operator": "<",
+            "value": 100.0001
           },
-          "transition": "Start_Orencia_60to100kg"
+          "transition": "Start_Orencia_750mg"
         },
         {
-          "transition": "Start_Orencia_Over100kg"
+          "transition": "Start_Orencia_1000mg"
         }
       ]
     },
-    "Start_Orencia_Under60kg": {
-      "type": "MedicationOrder",
-      "reason": "Rheumatoid_Arthritis",
-      "codes": [
-        {
-          "system": "RxNorm",
-          "code": "616015",
-          "display": "Abatacept 250 MG Injection"
-        }
-      ],
-      "assign_to_attribute": "ra_biologic",
-      "prescription": {
-        "dosage": {
-          "amount": 2,
-          "frequency": 1,
-          "period": 4,
-          "unit": "weeks"
-        }
-      },
-      "direct_transition": "Orencia_Concomitant_DMARD_Decision",
-      "remarks": [
-        "Label dose 500 mg = 2 x 250 mg vials, every 4 weeks after wk 0/2/4 induction (induction not modeled)."
-      ]
+    "Choose_SimponiAria": {
+      "type": "SetAttribute",
+      "attribute": "ra_bio_drug",
+      "value": "simponi_aria",
+      "direct_transition": "SimponiAria_Weight_Check"
     },
-    "Start_Orencia_60to100kg": {
+    "Start_SimponiAria_60mg": {
       "type": "MedicationOrder",
-      "reason": "Rheumatoid_Arthritis",
+      "reason": "ra_condition",
       "codes": [
         {
           "system": "RxNorm",
-          "code": "616015",
-          "display": "Abatacept 250 MG Injection"
+          "code": "1431647",
+          "display": "Simponi Aria 50 MG in 4 mL Injection"
         }
       ],
-      "assign_to_attribute": "ra_biologic",
+      "chronic": true,
       "prescription": {
         "dosage": {
-          "amount": 3,
+          "amount": 60,
           "frequency": 1,
-          "period": 4,
+          "period": 8,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 8,
           "unit": "weeks"
         }
       },
-      "direct_transition": "Orencia_Concomitant_DMARD_Decision",
+      "assign_to_attribute": "ra_biologic",
       "remarks": [
-        "Label dose 750 mg = 3 x 250 mg vials, every 4 weeks after wk 0/2/4 induction (induction not modeled)."
-      ]
+        "Label: 2 mg/kg IV at weeks 0 and 4, then every 8 weeks, with methotrexate. Dose here = 2 mg x the lower edge of the patient's 10-kg weight band, so it never exceeds 2 mg/kg."
+      ],
+      "direct_transition": "Set_Dose_SimponiAria_60mg"
     },
-    "Start_Orencia_Over100kg": {
+    "Set_Dose_SimponiAria_60mg": {
+      "type": "SetAttribute",
+      "attribute": "ra_dose_key",
+      "value": "simponi_aria_60",
+      "direct_transition": "SimponiAria_MTX_Decision"
+    },
+    "Start_SimponiAria_80mg": {
       "type": "MedicationOrder",
-      "reason": "Rheumatoid_Arthritis",
+      "reason": "ra_condition",
       "codes": [
         {
           "system": "RxNorm",
-          "code": "616015",
-          "display": "Abatacept 250 MG Injection"
+          "code": "1431647",
+          "display": "Simponi Aria 50 MG in 4 mL Injection"
         }
       ],
-      "assign_to_attribute": "ra_biologic",
+      "chronic": true,
       "prescription": {
         "dosage": {
-          "amount": 4,
+          "amount": 80,
           "frequency": 1,
-          "period": 4,
+          "period": 8,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 8,
           "unit": "weeks"
         }
       },
-      "direct_transition": "Orencia_Concomitant_DMARD_Decision",
+      "assign_to_attribute": "ra_biologic",
       "remarks": [
-        "Label dose 1,000 mg = 4 x 250 mg vials, every 4 weeks after wk 0/2/4 induction (induction not modeled)."
-      ]
+        "Label: 2 mg/kg IV at weeks 0 and 4, then every 8 weeks, with methotrexate. Dose here = 2 mg x the lower edge of the patient's 10-kg weight band, so it never exceeds 2 mg/kg."
+      ],
+      "direct_transition": "Set_Dose_SimponiAria_80mg"
+    },
+    "Set_Dose_SimponiAria_80mg": {
+      "type": "SetAttribute",
+      "attribute": "ra_dose_key",
+      "value": "simponi_aria_80",
+      "direct_transition": "SimponiAria_MTX_Decision"
+    },
+    "Start_SimponiAria_100mg": {
+      "type": "MedicationOrder",
+      "reason": "ra_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "1431647",
+          "display": "Simponi Aria 50 MG in 4 mL Injection"
+        }
+      ],
+      "chronic": true,
+      "prescription": {
+        "dosage": {
+          "amount": 100,
+          "frequency": 1,
+          "period": 8,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 8,
+          "unit": "weeks"
+        }
+      },
+      "assign_to_attribute": "ra_biologic",
+      "remarks": [
+        "Label: 2 mg/kg IV at weeks 0 and 4, then every 8 weeks, with methotrexate. Dose here = 2 mg x the lower edge of the patient's 10-kg weight band, so it never exceeds 2 mg/kg."
+      ],
+      "direct_transition": "Set_Dose_SimponiAria_100mg"
+    },
+    "Set_Dose_SimponiAria_100mg": {
+      "type": "SetAttribute",
+      "attribute": "ra_dose_key",
+      "value": "simponi_aria_100",
+      "direct_transition": "SimponiAria_MTX_Decision"
+    },
+    "Start_SimponiAria_120mg": {
+      "type": "MedicationOrder",
+      "reason": "ra_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "1431647",
+          "display": "Simponi Aria 50 MG in 4 mL Injection"
+        }
+      ],
+      "chronic": true,
+      "prescription": {
+        "dosage": {
+          "amount": 120,
+          "frequency": 1,
+          "period": 8,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 8,
+          "unit": "weeks"
+        }
+      },
+      "assign_to_attribute": "ra_biologic",
+      "remarks": [
+        "Label: 2 mg/kg IV at weeks 0 and 4, then every 8 weeks, with methotrexate. Dose here = 2 mg x the lower edge of the patient's 10-kg weight band, so it never exceeds 2 mg/kg."
+      ],
+      "direct_transition": "Set_Dose_SimponiAria_120mg"
+    },
+    "Set_Dose_SimponiAria_120mg": {
+      "type": "SetAttribute",
+      "attribute": "ra_dose_key",
+      "value": "simponi_aria_120",
+      "direct_transition": "SimponiAria_MTX_Decision"
+    },
+    "Start_SimponiAria_140mg": {
+      "type": "MedicationOrder",
+      "reason": "ra_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "1431647",
+          "display": "Simponi Aria 50 MG in 4 mL Injection"
+        }
+      ],
+      "chronic": true,
+      "prescription": {
+        "dosage": {
+          "amount": 140,
+          "frequency": 1,
+          "period": 8,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 8,
+          "unit": "weeks"
+        }
+      },
+      "assign_to_attribute": "ra_biologic",
+      "remarks": [
+        "Label: 2 mg/kg IV at weeks 0 and 4, then every 8 weeks, with methotrexate. Dose here = 2 mg x the lower edge of the patient's 10-kg weight band, so it never exceeds 2 mg/kg."
+      ],
+      "direct_transition": "Set_Dose_SimponiAria_140mg"
+    },
+    "Set_Dose_SimponiAria_140mg": {
+      "type": "SetAttribute",
+      "attribute": "ra_dose_key",
+      "value": "simponi_aria_140",
+      "direct_transition": "SimponiAria_MTX_Decision"
+    },
+    "Start_SimponiAria_160mg": {
+      "type": "MedicationOrder",
+      "reason": "ra_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "1431647",
+          "display": "Simponi Aria 50 MG in 4 mL Injection"
+        }
+      ],
+      "chronic": true,
+      "prescription": {
+        "dosage": {
+          "amount": 160,
+          "frequency": 1,
+          "period": 8,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 8,
+          "unit": "weeks"
+        }
+      },
+      "assign_to_attribute": "ra_biologic",
+      "remarks": [
+        "Label: 2 mg/kg IV at weeks 0 and 4, then every 8 weeks, with methotrexate. Dose here = 2 mg x the lower edge of the patient's 10-kg weight band, so it never exceeds 2 mg/kg."
+      ],
+      "direct_transition": "Set_Dose_SimponiAria_160mg"
+    },
+    "Set_Dose_SimponiAria_160mg": {
+      "type": "SetAttribute",
+      "attribute": "ra_dose_key",
+      "value": "simponi_aria_160",
+      "direct_transition": "SimponiAria_MTX_Decision"
+    },
+    "Start_SimponiAria_180mg": {
+      "type": "MedicationOrder",
+      "reason": "ra_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "1431647",
+          "display": "Simponi Aria 50 MG in 4 mL Injection"
+        }
+      ],
+      "chronic": true,
+      "prescription": {
+        "dosage": {
+          "amount": 180,
+          "frequency": 1,
+          "period": 8,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 8,
+          "unit": "weeks"
+        }
+      },
+      "assign_to_attribute": "ra_biologic",
+      "remarks": [
+        "Label: 2 mg/kg IV at weeks 0 and 4, then every 8 weeks, with methotrexate. Dose here = 2 mg x the lower edge of the patient's 10-kg weight band, so it never exceeds 2 mg/kg."
+      ],
+      "direct_transition": "Set_Dose_SimponiAria_180mg"
+    },
+    "Set_Dose_SimponiAria_180mg": {
+      "type": "SetAttribute",
+      "attribute": "ra_dose_key",
+      "value": "simponi_aria_180",
+      "direct_transition": "SimponiAria_MTX_Decision"
+    },
+    "Start_SimponiAria_200mg": {
+      "type": "MedicationOrder",
+      "reason": "ra_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "1431647",
+          "display": "Simponi Aria 50 MG in 4 mL Injection"
+        }
+      ],
+      "chronic": true,
+      "prescription": {
+        "dosage": {
+          "amount": 200,
+          "frequency": 1,
+          "period": 8,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 8,
+          "unit": "weeks"
+        }
+      },
+      "assign_to_attribute": "ra_biologic",
+      "remarks": [
+        "Label: 2 mg/kg IV at weeks 0 and 4, then every 8 weeks, with methotrexate. Dose here = 2 mg x the lower edge of the patient's 10-kg weight band, so it never exceeds 2 mg/kg."
+      ],
+      "direct_transition": "Set_Dose_SimponiAria_200mg"
+    },
+    "Set_Dose_SimponiAria_200mg": {
+      "type": "SetAttribute",
+      "attribute": "ra_dose_key",
+      "value": "simponi_aria_200",
+      "direct_transition": "SimponiAria_MTX_Decision"
+    },
+    "Start_SimponiAria_220mg": {
+      "type": "MedicationOrder",
+      "reason": "ra_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "1431647",
+          "display": "Simponi Aria 50 MG in 4 mL Injection"
+        }
+      ],
+      "chronic": true,
+      "prescription": {
+        "dosage": {
+          "amount": 220,
+          "frequency": 1,
+          "period": 8,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 8,
+          "unit": "weeks"
+        }
+      },
+      "assign_to_attribute": "ra_biologic",
+      "remarks": [
+        "Label: 2 mg/kg IV at weeks 0 and 4, then every 8 weeks, with methotrexate. Dose here = 2 mg x the lower edge of the patient's 10-kg weight band, so it never exceeds 2 mg/kg."
+      ],
+      "direct_transition": "Set_Dose_SimponiAria_220mg"
+    },
+    "Set_Dose_SimponiAria_220mg": {
+      "type": "SetAttribute",
+      "attribute": "ra_dose_key",
+      "value": "simponi_aria_220",
+      "direct_transition": "SimponiAria_MTX_Decision"
+    },
+    "Start_SimponiAria_240mg": {
+      "type": "MedicationOrder",
+      "reason": "ra_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "1431647",
+          "display": "Simponi Aria 50 MG in 4 mL Injection"
+        }
+      ],
+      "chronic": true,
+      "prescription": {
+        "dosage": {
+          "amount": 240,
+          "frequency": 1,
+          "period": 8,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 8,
+          "unit": "weeks"
+        }
+      },
+      "assign_to_attribute": "ra_biologic",
+      "remarks": [
+        "Label: 2 mg/kg IV at weeks 0 and 4, then every 8 weeks, with methotrexate. Dose here = 2 mg x the lower edge of the patient's 10-kg weight band, so it never exceeds 2 mg/kg."
+      ],
+      "direct_transition": "Set_Dose_SimponiAria_240mg"
+    },
+    "Set_Dose_SimponiAria_240mg": {
+      "type": "SetAttribute",
+      "attribute": "ra_dose_key",
+      "value": "simponi_aria_240",
+      "direct_transition": "SimponiAria_MTX_Decision"
+    },
+    "Start_SimponiAria_260mg": {
+      "type": "MedicationOrder",
+      "reason": "ra_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "1431647",
+          "display": "Simponi Aria 50 MG in 4 mL Injection"
+        }
+      ],
+      "chronic": true,
+      "prescription": {
+        "dosage": {
+          "amount": 260,
+          "frequency": 1,
+          "period": 8,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 8,
+          "unit": "weeks"
+        }
+      },
+      "assign_to_attribute": "ra_biologic",
+      "remarks": [
+        "Label: 2 mg/kg IV at weeks 0 and 4, then every 8 weeks, with methotrexate. Dose here = 2 mg x the lower edge of the patient's 10-kg weight band, so it never exceeds 2 mg/kg."
+      ],
+      "direct_transition": "Set_Dose_SimponiAria_260mg"
+    },
+    "Set_Dose_SimponiAria_260mg": {
+      "type": "SetAttribute",
+      "attribute": "ra_dose_key",
+      "value": "simponi_aria_260",
+      "direct_transition": "SimponiAria_MTX_Decision"
+    },
+    "Start_SimponiAria_280mg": {
+      "type": "MedicationOrder",
+      "reason": "ra_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "1431647",
+          "display": "Simponi Aria 50 MG in 4 mL Injection"
+        }
+      ],
+      "chronic": true,
+      "prescription": {
+        "dosage": {
+          "amount": 280,
+          "frequency": 1,
+          "period": 8,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 8,
+          "unit": "weeks"
+        }
+      },
+      "assign_to_attribute": "ra_biologic",
+      "remarks": [
+        "Label: 2 mg/kg IV at weeks 0 and 4, then every 8 weeks, with methotrexate. Dose here = 2 mg x the lower edge of the patient's 10-kg weight band, so it never exceeds 2 mg/kg."
+      ],
+      "direct_transition": "Set_Dose_SimponiAria_280mg"
+    },
+    "Set_Dose_SimponiAria_280mg": {
+      "type": "SetAttribute",
+      "attribute": "ra_dose_key",
+      "value": "simponi_aria_280",
+      "direct_transition": "SimponiAria_MTX_Decision"
     },
     "SimponiAria_Weight_Check": {
       "type": "Simple",
-      "remarks": [
-        "vials = ceil(2 mg/kg x weight / 50 mg). Derived arithmetic; see header."
-      ],
       "conditional_transition": [
         {
           "condition": {
             "condition_type": "Vital Sign",
             "vital_sign": "Weight",
-            "operator": "<=",
+            "operator": "<",
+            "value": 40
+          },
+          "transition": "Start_SimponiAria_60mg"
+        },
+        {
+          "condition": {
+            "condition_type": "Vital Sign",
+            "vital_sign": "Weight",
+            "operator": "<",
             "value": 50
           },
-          "transition": "Start_SimponiAria_2Vials"
+          "transition": "Start_SimponiAria_80mg"
         },
         {
           "condition": {
             "condition_type": "Vital Sign",
             "vital_sign": "Weight",
-            "operator": "<=",
-            "value": 75
+            "operator": "<",
+            "value": 60
           },
-          "transition": "Start_SimponiAria_3Vials"
+          "transition": "Start_SimponiAria_100mg"
         },
         {
           "condition": {
             "condition_type": "Vital Sign",
             "vital_sign": "Weight",
-            "operator": "<=",
+            "operator": "<",
+            "value": 70
+          },
+          "transition": "Start_SimponiAria_120mg"
+        },
+        {
+          "condition": {
+            "condition_type": "Vital Sign",
+            "vital_sign": "Weight",
+            "operator": "<",
+            "value": 80
+          },
+          "transition": "Start_SimponiAria_140mg"
+        },
+        {
+          "condition": {
+            "condition_type": "Vital Sign",
+            "vital_sign": "Weight",
+            "operator": "<",
+            "value": 90
+          },
+          "transition": "Start_SimponiAria_160mg"
+        },
+        {
+          "condition": {
+            "condition_type": "Vital Sign",
+            "vital_sign": "Weight",
+            "operator": "<",
             "value": 100
           },
-          "transition": "Start_SimponiAria_4Vials"
+          "transition": "Start_SimponiAria_180mg"
         },
         {
           "condition": {
             "condition_type": "Vital Sign",
             "vital_sign": "Weight",
-            "operator": "<=",
-            "value": 125
+            "operator": "<",
+            "value": 110
           },
-          "transition": "Start_SimponiAria_5Vials"
+          "transition": "Start_SimponiAria_200mg"
         },
         {
           "condition": {
             "condition_type": "Vital Sign",
             "vital_sign": "Weight",
-            "operator": "<=",
-            "value": 150
+            "operator": "<",
+            "value": 120
           },
-          "transition": "Start_SimponiAria_6Vials"
+          "transition": "Start_SimponiAria_220mg"
         },
         {
           "condition": {
             "condition_type": "Vital Sign",
             "vital_sign": "Weight",
-            "operator": "<=",
-            "value": 175
+            "operator": "<",
+            "value": 130
           },
-          "transition": "Start_SimponiAria_7Vials"
+          "transition": "Start_SimponiAria_240mg"
         },
         {
-          "transition": "Start_SimponiAria_8Vials"
+          "condition": {
+            "condition_type": "Vital Sign",
+            "vital_sign": "Weight",
+            "operator": "<",
+            "value": 140
+          },
+          "transition": "Start_SimponiAria_260mg"
+        },
+        {
+          "transition": "Start_SimponiAria_280mg"
         }
       ]
     },
-    "Start_SimponiAria_2Vials": {
-      "type": "MedicationOrder",
-      "reason": "Rheumatoid_Arthritis",
+    "Optional_MTX_Decision": {
+      "type": "Simple",
+      "remarks": [
+        "Cimzia / Orencia: methotrexate optional. PLACEHOLDER 50/50."
+      ],
+      "distributed_transition": [
+        {
+          "distribution": 0.5,
+          "transition": "Requested_Dose_Wk0"
+        },
+        {
+          "distribution": 0.5,
+          "transition": "Stop_MTX_Monotherapy"
+        }
+      ]
+    },
+    "Stop_MTX_Monotherapy": {
+      "type": "MedicationEnd",
       "codes": [
         {
           "system": "RxNorm",
-          "code": "1431647",
-          "display": "Simponi Aria 50 MG in 4 mL Injection"
+          "code": "105585",
+          "display": "Methotrexate 2.5 MG Oral Tablet"
         }
       ],
-      "assign_to_attribute": "ra_biologic",
-      "prescription": {
-        "dosage": {
-          "amount": 2,
-          "frequency": 1,
-          "period": 8,
-          "unit": "weeks"
-        }
-      },
-      "direct_transition": "SimponiAria_Concomitant_DMARD_Decision",
       "remarks": [
-        "2 mg/kg every 8 weeks after wk 0 and 4 (label); amount = number of 50 mg vials (derived)."
+        "Biologic used alone. Default Synthea stop reason ('medical advice')."
+      ],
+      "direct_transition": "Requested_Dose_Wk0"
+    },
+    "SimponiAria_MTX_Decision": {
+      "type": "Simple",
+      "conditional_transition": [
+        {
+          "condition": {
+            "condition_type": "Attribute",
+            "attribute": "ra_pa_test_scenario",
+            "operator": "==",
+            "value": "no_mtx_no_reason"
+          },
+          "transition": "Stop_MTX_No_Documented_Reason"
+        },
+        {
+          "transition": "SimponiAria_MTX_Split"
+        }
       ]
     },
-    "Start_SimponiAria_3Vials": {
-      "type": "MedicationOrder",
-      "reason": "Rheumatoid_Arthritis",
+    "SimponiAria_MTX_Split": {
+      "type": "Simple",
+      "remarks": [
+        "Simponi Aria is labeled with methotrexate. 90% keep it; 10% stop it for a documented side effect (intolerance recorded) - both should PASS."
+      ],
+      "distributed_transition": [
+        {
+          "distribution": 0.9,
+          "transition": "Requested_Dose_Wk0"
+        },
+        {
+          "distribution": 0.1,
+          "transition": "Stop_MTX_Side_Effect"
+        }
+      ]
+    },
+    "Stop_MTX_Side_Effect": {
+      "type": "MedicationEnd",
       "codes": [
         {
           "system": "RxNorm",
-          "code": "1431647",
-          "display": "Simponi Aria 50 MG in 4 mL Injection"
+          "code": "105585",
+          "display": "Methotrexate 2.5 MG Oral Tablet"
         }
       ],
-      "assign_to_attribute": "ra_biologic",
-      "prescription": {
-        "dosage": {
-          "amount": 3,
-          "frequency": 1,
-          "period": 8,
-          "unit": "weeks"
-        }
+      "reason": {
+        "system": "SNOMED-CT",
+        "code": "182842009",
+        "display": "Doctor stopped drugs - side effect"
       },
-      "direct_transition": "SimponiAria_Concomitant_DMARD_Decision",
-      "remarks": [
-        "2 mg/kg every 8 weeks after wk 0 and 4 (label); amount = number of 50 mg vials (derived)."
-      ]
+      "direct_transition": "MTX_Intolerance"
     },
-    "Start_SimponiAria_4Vials": {
-      "type": "MedicationOrder",
-      "reason": "Rheumatoid_Arthritis",
+    "MTX_Intolerance": {
+      "type": "AllergyOnset",
+      "allergy_type": "intolerance",
+      "category": "medication",
       "codes": [
         {
           "system": "RxNorm",
-          "code": "1431647",
-          "display": "Simponi Aria 50 MG in 4 mL Injection"
+          "code": "6851",
+          "display": "Methotrexate"
         }
       ],
-      "assign_to_attribute": "ra_biologic",
-      "prescription": {
-        "dosage": {
-          "amount": 4,
-          "frequency": 1,
-          "period": 8,
-          "unit": "weeks"
-        }
-      },
-      "direct_transition": "SimponiAria_Concomitant_DMARD_Decision",
+      "reactions": [],
       "remarks": [
-        "2 mg/kg every 8 weeks after wk 0 and 4 (label); amount = number of 50 mg vials (derived)."
-      ]
+        "No target_encounter: recorded immediately in the open visit."
+      ],
+      "direct_transition": "Requested_Dose_Wk0"
     },
-    "Start_SimponiAria_5Vials": {
-      "type": "MedicationOrder",
-      "reason": "Rheumatoid_Arthritis",
+    "Stop_MTX_No_Documented_Reason": {
+      "type": "MedicationEnd",
       "codes": [
         {
           "system": "RxNorm",
-          "code": "1431647",
-          "display": "Simponi Aria 50 MG in 4 mL Injection"
+          "code": "105585",
+          "display": "Methotrexate 2.5 MG Oral Tablet"
         }
       ],
-      "assign_to_attribute": "ra_biologic",
-      "prescription": {
-        "dosage": {
-          "amount": 5,
-          "frequency": 1,
-          "period": 8,
-          "unit": "weeks"
-        }
-      },
-      "direct_transition": "SimponiAria_Concomitant_DMARD_Decision",
       "remarks": [
-        "2 mg/kg every 8 weeks after wk 0 and 4 (label); amount = number of 50 mg vials (derived)."
-      ]
+        "Test scenario no_mtx_no_reason: stopped, no intolerance/allergy recorded."
+      ],
+      "direct_transition": "Requested_Dose_Wk0"
     },
-    "Start_SimponiAria_6Vials": {
-      "type": "MedicationOrder",
-      "reason": "Rheumatoid_Arthritis",
-      "codes": [
+    "Requested_Dose_Wk0": {
+      "type": "CallSubmodule",
+      "submodule": "rheumatology/ra_biologic_dose",
+      "direct_transition": "Reset_Biologic_Week"
+    },
+    "Reset_Biologic_Week": {
+      "type": "SetAttribute",
+      "attribute": "ra_bio_week",
+      "value": 0,
+      "direct_transition": "End_Switch_Encounter"
+    },
+    "End_Switch_Encounter": {
+      "type": "EncounterEnd",
+      "direct_transition": "Loading_Schedule"
+    },
+    "Loading_Schedule": {
+      "type": "Simple",
+      "conditional_transition": [
         {
-          "system": "RxNorm",
-          "code": "1431647",
-          "display": "Simponi Aria 50 MG in 4 mL Injection"
-        }
-      ],
-      "assign_to_attribute": "ra_biologic",
-      "prescription": {
-        "dosage": {
-          "amount": 6,
-          "frequency": 1,
-          "period": 8,
-          "unit": "weeks"
-        }
-      },
-      "direct_transition": "SimponiAria_Concomitant_DMARD_Decision",
-      "remarks": [
-        "2 mg/kg every 8 weeks after wk 0 and 4 (label); amount = number of 50 mg vials (derived)."
-      ]
-    },
-    "Start_SimponiAria_7Vials": {
-      "type": "MedicationOrder",
-      "reason": "Rheumatoid_Arthritis",
-      "codes": [
+          "condition": {
+            "condition_type": "Attribute",
+            "attribute": "ra_bio_drug",
+            "operator": "==",
+            "value": "simponi_aria"
+          },
+          "transition": "Wait_Loading_Wk4_Simponi"
+        },
         {
-          "system": "RxNorm",
-          "code": "1431647",
-          "display": "Simponi Aria 50 MG in 4 mL Injection"
+          "transition": "Wait_Loading_Wk2"
         }
-      ],
-      "assign_to_attribute": "ra_biologic",
-      "prescription": {
-        "dosage": {
-          "amount": 7,
-          "frequency": 1,
-          "period": 8,
-          "unit": "weeks"
-        }
-      },
-      "direct_transition": "SimponiAria_Concomitant_DMARD_Decision",
-      "remarks": [
-        "2 mg/kg every 8 weeks after wk 0 and 4 (label); amount = number of 50 mg vials (derived)."
       ]
     },
-    "Start_SimponiAria_8Vials": {
-      "type": "MedicationOrder",
-      "reason": "Rheumatoid_Arthritis",
-      "codes": [
-        {
-          "system": "RxNorm",
-          "code": "1431647",
-          "display": "Simponi Aria 50 MG in 4 mL Injection"
-        }
-      ],
-      "assign_to_attribute": "ra_biologic",
-      "prescription": {
-        "dosage": {
-          "amount": 8,
-          "frequency": 1,
-          "period": 8,
-          "unit": "weeks"
-        }
-      },
-      "direct_transition": "SimponiAria_Concomitant_DMARD_Decision",
-      "remarks": [
-        "2 mg/kg every 8 weeks after wk 0 and 4 (label); amount = number of 50 mg vials (derived)."
-      ]
-    },
-    "Response_Assessment_Delay": {
+    "Wait_Loading_Wk2": {
       "type": "Delay",
-      "range": {
-        "low": 10,
-        "high": 14,
+      "exact": {
+        "quantity": 2,
         "unit": "weeks"
       },
-      "remarks": [
-        "Clinical response is usually seen within ~12 weeks (per v1 sourcing)."
-      ],
-      "direct_transition": "End_Candidacy_Encounter"
+      "direct_transition": "Loading_Visit_Wk2"
     },
-    "End_Candidacy_Encounter": {
-      "type": "EncounterEnd",
-      "direct_transition": "Response_Assessment_Encounter"
-    },
-    "Response_Assessment_Encounter": {
+    "Loading_Visit_Wk2": {
       "type": "Encounter",
       "encounter_class": "ambulatory",
-      "reason": "Rheumatoid_Arthritis",
+      "reason": "ra_condition",
       "codes": [
         {
           "system": "SNOMED-CT",
-          "code": "185347001",
-          "display": "Encounter for problem (procedure)"
+          "code": "185389009",
+          "display": "Follow-up visit (procedure)"
         }
       ],
-      "direct_transition": "CRP_Observation"
+      "direct_transition": "Loading_Dose_Wk2",
+      "remarks": [
+        "Loading dose, week 2 (Cimzia / Orencia)."
+      ]
     },
-    "CRP_Observation": {
+    "Loading_Dose_Wk2": {
+      "type": "CallSubmodule",
+      "submodule": "rheumatology/ra_biologic_dose",
+      "direct_transition": "End_Loading_Visit_Wk2"
+    },
+    "End_Loading_Visit_Wk2": {
+      "type": "EncounterEnd",
+      "direct_transition": "Wait_Loading_Wk4"
+    },
+    "Wait_Loading_Wk4": {
+      "type": "Delay",
+      "exact": {
+        "quantity": 2,
+        "unit": "weeks"
+      },
+      "direct_transition": "Loading_Visit_Wk4"
+    },
+    "Wait_Loading_Wk4_Simponi": {
+      "type": "Delay",
+      "exact": {
+        "quantity": 4,
+        "unit": "weeks"
+      },
+      "direct_transition": "Loading_Visit_Wk4"
+    },
+    "Loading_Visit_Wk4": {
+      "type": "Encounter",
+      "encounter_class": "ambulatory",
+      "reason": "ra_condition",
+      "codes": [
+        {
+          "system": "SNOMED-CT",
+          "code": "185389009",
+          "display": "Follow-up visit (procedure)"
+        }
+      ],
+      "direct_transition": "Loading_Dose_Wk4",
+      "remarks": [
+        "Loading dose, week 4."
+      ]
+    },
+    "Loading_Dose_Wk4": {
+      "type": "CallSubmodule",
+      "submodule": "rheumatology/ra_biologic_dose",
+      "direct_transition": "Set_Biologic_Week_4"
+    },
+    "Set_Biologic_Week_4": {
+      "type": "SetAttribute",
+      "attribute": "ra_bio_week",
+      "value": 4,
+      "direct_transition": "End_Loading_Visit_Wk4"
+    },
+    "End_Loading_Visit_Wk4": {
+      "type": "EncounterEnd",
+      "direct_transition": "Maintenance_Interval"
+    },
+    "Maintenance_Interval": {
+      "type": "Simple",
+      "remarks": [
+        "Maintenance loop: every 8 weeks for Simponi Aria, every 4 weeks for Cimzia / Orencia, until week 52 / 48 (about a year of follow-up, enough for the 6-month continuation rules)."
+      ],
+      "conditional_transition": [
+        {
+          "condition": {
+            "condition_type": "Attribute",
+            "attribute": "ra_bio_drug",
+            "operator": "==",
+            "value": "simponi_aria"
+          },
+          "transition": "Wait_8_Weeks"
+        },
+        {
+          "transition": "Wait_4_Weeks"
+        }
+      ]
+    },
+    "Wait_8_Weeks": {
+      "type": "Delay",
+      "exact": {
+        "quantity": 8,
+        "unit": "weeks"
+      },
+      "direct_transition": "Add_8_Weeks"
+    },
+    "Wait_4_Weeks": {
+      "type": "Delay",
+      "exact": {
+        "quantity": 4,
+        "unit": "weeks"
+      },
+      "direct_transition": "Add_4_Weeks"
+    },
+    "Add_8_Weeks": {
+      "type": "Counter",
+      "attribute": "ra_bio_week",
+      "action": "increment",
+      "amount": 8,
+      "direct_transition": "Maintenance_Visit"
+    },
+    "Add_4_Weeks": {
+      "type": "Counter",
+      "attribute": "ra_bio_week",
+      "action": "increment",
+      "amount": 4,
+      "direct_transition": "Maintenance_Visit"
+    },
+    "Maintenance_Visit": {
+      "type": "Encounter",
+      "encounter_class": "ambulatory",
+      "reason": "ra_condition",
+      "codes": [
+        {
+          "system": "SNOMED-CT",
+          "code": "185389009",
+          "display": "Follow-up visit (procedure)"
+        }
+      ],
+      "direct_transition": "Maintenance_Dose",
+      "remarks": [
+        "Maintenance dose visit."
+      ]
+    },
+    "Maintenance_Dose": {
+      "type": "CallSubmodule",
+      "submodule": "rheumatology/ra_biologic_dose",
+      "direct_transition": "Assessment_Due_Check"
+    },
+    "Assessment_Due_Check": {
+      "type": "Simple",
+      "remarks": [
+        "Response checks at week 12 and about week 24 (week 28 for Simponi Aria, its nearest dose visit)."
+      ],
+      "conditional_transition": [
+        {
+          "condition": {
+            "condition_type": "Attribute",
+            "attribute": "ra_pa_test_scenario",
+            "operator": "==",
+            "value": "poor_response"
+          },
+          "transition": "Poor_Response_Check_Due"
+        },
+        {
+          "condition": {
+            "condition_type": "Attribute",
+            "attribute": "ra_bio_week",
+            "operator": "==",
+            "value": 12
+          },
+          "transition": "Week12_CDAI"
+        },
+        {
+          "condition": {
+            "condition_type": "Or",
+            "conditions": [
+              {
+                "condition_type": "And",
+                "conditions": [
+                  {
+                    "condition_type": "Attribute",
+                    "attribute": "ra_bio_week",
+                    "operator": "==",
+                    "value": 24
+                  },
+                  {
+                    "condition_type": "Attribute",
+                    "attribute": "ra_bio_drug",
+                    "operator": "!=",
+                    "value": "simponi_aria"
+                  }
+                ]
+              },
+              {
+                "condition_type": "And",
+                "conditions": [
+                  {
+                    "condition_type": "Attribute",
+                    "attribute": "ra_bio_week",
+                    "operator": "==",
+                    "value": 28
+                  },
+                  {
+                    "condition_type": "Attribute",
+                    "attribute": "ra_bio_drug",
+                    "operator": "==",
+                    "value": "simponi_aria"
+                  }
+                ]
+              }
+            ]
+          },
+          "transition": "Week24_CDAI"
+        },
+        {
+          "transition": "End_Maintenance_Visit"
+        }
+      ]
+    },
+    "Poor_Response_Check_Due": {
+      "type": "Simple",
+      "conditional_transition": [
+        {
+          "condition": {
+            "condition_type": "Or",
+            "conditions": [
+              {
+                "condition_type": "Attribute",
+                "attribute": "ra_bio_week",
+                "operator": "==",
+                "value": 12
+              },
+              {
+                "condition_type": "And",
+                "conditions": [
+                  {
+                    "condition_type": "Attribute",
+                    "attribute": "ra_bio_week",
+                    "operator": "==",
+                    "value": 24
+                  },
+                  {
+                    "condition_type": "Attribute",
+                    "attribute": "ra_bio_drug",
+                    "operator": "!=",
+                    "value": "simponi_aria"
+                  }
+                ]
+              },
+              {
+                "condition_type": "And",
+                "conditions": [
+                  {
+                    "condition_type": "Attribute",
+                    "attribute": "ra_bio_week",
+                    "operator": "==",
+                    "value": 28
+                  },
+                  {
+                    "condition_type": "Attribute",
+                    "attribute": "ra_bio_drug",
+                    "operator": "==",
+                    "value": "simponi_aria"
+                  }
+                ]
+              }
+            ]
+          },
+          "transition": "Poor_CDAI"
+        },
+        {
+          "transition": "End_Maintenance_Visit"
+        }
+      ]
+    },
+    "Week12_CDAI": {
+      "type": "Observation",
+      "category": "survey",
+      "unit": "{score}",
+      "codes": [
+        {
+          "system": "LOINC",
+          "code": "75847-4",
+          "display": "Clinical disease activity index [CDAI]"
+        }
+      ],
+      "range": {
+        "low": 10.1,
+        "high": 18,
+        "decimals": 1
+      },
+      "direct_transition": "Week12_CRP",
+      "remarks": [
+        "Improving: moderate activity, clearly below baseline."
+      ]
+    },
+    "Week12_CRP": {
       "type": "Observation",
       "category": "laboratory",
       "unit": "mg/L",
@@ -624,20 +2018,17 @@
           "display": "C reactive protein [Mass/volume] in Serum or Plasma"
         }
       ],
-      "distribution": {
-        "kind": "UNIFORM",
-        "round": true,
-        "parameters": {
-          "low": 2,
-          "high": 25
-        }
+      "range": {
+        "low": 3,
+        "high": 10,
+        "decimals": 1
       },
-      "direct_transition": "ESR_Observation"
+      "direct_transition": "Week12_ESR"
     },
-    "ESR_Observation": {
+    "Week12_ESR": {
       "type": "Observation",
       "category": "laboratory",
-      "unit": "mm/hr",
+      "unit": "mm/h",
       "codes": [
         {
           "system": "LOINC",
@@ -645,51 +2036,198 @@
           "display": "Erythrocyte sedimentation rate by Westergren method"
         }
       ],
-      "distribution": {
-        "kind": "UNIFORM",
-        "round": true,
-        "parameters": {
-          "low": 5,
-          "high": 40
-        }
+      "range": {
+        "low": 10,
+        "high": 25,
+        "decimals": 0
       },
-      "direct_transition": "Response_Outcome"
+      "direct_transition": "Set_Response_Good"
     },
-    "Response_Outcome": {
-      "type": "Simple",
-      "remarks": [
-        "Cimzia label ACR20 59% (RA-I wk 24) reused for all drugs - PLACEHOLDER."
-      ],
-      "distributed_transition": [
+    "Week24_CDAI": {
+      "type": "Observation",
+      "category": "survey",
+      "unit": "{score}",
+      "codes": [
         {
-          "distribution": 0.59,
-          "transition": "Good_Response"
-        },
-        {
-          "distribution": 0.41,
-          "transition": "Poor_Response"
+          "system": "LOINC",
+          "code": "75847-4",
+          "display": "Clinical disease activity index [CDAI]"
         }
+      ],
+      "range": {
+        "low": 3,
+        "high": 10,
+        "decimals": 1
+      },
+      "direct_transition": "Week24_CRP",
+      "remarks": [
+        "Good response: low disease activity."
       ]
     },
-    "Good_Response": {
+    "Week24_CRP": {
+      "type": "Observation",
+      "category": "laboratory",
+      "unit": "mg/L",
+      "codes": [
+        {
+          "system": "LOINC",
+          "code": "1988-5",
+          "display": "C reactive protein [Mass/volume] in Serum or Plasma"
+        }
+      ],
+      "range": {
+        "low": 1,
+        "high": 5,
+        "decimals": 1
+      },
+      "direct_transition": "Week24_ESR"
+    },
+    "Week24_ESR": {
+      "type": "Observation",
+      "category": "laboratory",
+      "unit": "mm/h",
+      "codes": [
+        {
+          "system": "LOINC",
+          "code": "4537-7",
+          "display": "Erythrocyte sedimentation rate by Westergren method"
+        }
+      ],
+      "range": {
+        "low": 5,
+        "high": 20,
+        "decimals": 0
+      },
+      "direct_transition": "Set_Response_Good"
+    },
+    "Set_Response_Good": {
       "type": "SetAttribute",
       "attribute": "ra_biologic_response",
       "value": "good",
-      "direct_transition": "End_Response_Encounter"
+      "direct_transition": "End_Maintenance_Visit"
     },
-    "Poor_Response": {
+    "Poor_CDAI": {
+      "type": "Observation",
+      "category": "survey",
+      "unit": "{score}",
+      "codes": [
+        {
+          "system": "LOINC",
+          "code": "75847-4",
+          "display": "Clinical disease activity index [CDAI]"
+        }
+      ],
+      "range": {
+        "low": 23,
+        "high": 40,
+        "decimals": 1
+      },
+      "direct_transition": "Poor_CRP",
+      "remarks": [
+        "Test scenario poor_response: no improvement from baseline."
+      ]
+    },
+    "Poor_CRP": {
+      "type": "Observation",
+      "category": "laboratory",
+      "unit": "mg/L",
+      "codes": [
+        {
+          "system": "LOINC",
+          "code": "1988-5",
+          "display": "C reactive protein [Mass/volume] in Serum or Plasma"
+        }
+      ],
+      "range": {
+        "low": 10,
+        "high": 30,
+        "decimals": 1
+      },
+      "direct_transition": "Poor_ESR"
+    },
+    "Poor_ESR": {
+      "type": "Observation",
+      "category": "laboratory",
+      "unit": "mm/h",
+      "codes": [
+        {
+          "system": "LOINC",
+          "code": "4537-7",
+          "display": "Erythrocyte sedimentation rate by Westergren method"
+        }
+      ],
+      "range": {
+        "low": 25,
+        "high": 60,
+        "decimals": 0
+      },
+      "direct_transition": "Set_Response_Poor"
+    },
+    "Set_Response_Poor": {
       "type": "SetAttribute",
       "attribute": "ra_biologic_response",
       "value": "poor",
-      "direct_transition": "End_Response_Encounter"
+      "direct_transition": "End_Maintenance_Visit"
     },
-    "End_Response_Encounter": {
+    "End_Maintenance_Visit": {
       "type": "EncounterEnd",
-      "direct_transition": "Terminal"
+      "direct_transition": "Follow_Up_Done_Check"
+    },
+    "Follow_Up_Done_Check": {
+      "type": "Simple",
+      "conditional_transition": [
+        {
+          "condition": {
+            "condition_type": "Or",
+            "conditions": [
+              {
+                "condition_type": "And",
+                "conditions": [
+                  {
+                    "condition_type": "Attribute",
+                    "attribute": "ra_bio_drug",
+                    "operator": "==",
+                    "value": "simponi_aria"
+                  },
+                  {
+                    "condition_type": "Attribute",
+                    "attribute": "ra_bio_week",
+                    "operator": ">=",
+                    "value": 52
+                  }
+                ]
+              },
+              {
+                "condition_type": "And",
+                "conditions": [
+                  {
+                    "condition_type": "Attribute",
+                    "attribute": "ra_bio_drug",
+                    "operator": "!=",
+                    "value": "simponi_aria"
+                  },
+                  {
+                    "condition_type": "Attribute",
+                    "attribute": "ra_bio_week",
+                    "operator": ">=",
+                    "value": 48
+                  }
+                ]
+              }
+            ]
+          },
+          "transition": "Terminal"
+        },
+        {
+          "transition": "Maintenance_Interval"
+        }
+      ]
     },
     "Terminal": {
-      "type": "Terminal"
+      "type": "Terminal",
+      "remarks": [
+        "Back to the base module (Living_With_RA). The biologic order stays active (chronic); no further dose visits are generated after ~1 year."
+      ]
     }
-  },
-  "gmf_version": 1
+  }
 }

@@ -1,0 +1,864 @@
+{
+  "name": "RA Biologic Dose (clinic administration)",
+  "specialty": "RHEUMATOLOGY",
+  "remarks": [
+    "[RA-PA v3] Called once per infusion/injection visit by rheumatology/ra_biologic_escalation.",
+    "Must be called INSIDE an open encounter. Reads attribute ra_dose_key and records one",
+    "MedicationAdministration (completed) with the dose in mg. It does not create a standing prescription:",
+    "the standing order is written once by the escalation module."
+  ],
+  "gmf_version": 1,
+  "states": {
+    "Initial": {
+      "type": "Initial",
+      "conditional_transition": [
+        {
+          "condition": {
+            "condition_type": "Attribute",
+            "attribute": "ra_dose_key",
+            "operator": "==",
+            "value": "inflectra_100"
+          },
+          "transition": "Give_inflectra_100"
+        },
+        {
+          "condition": {
+            "condition_type": "Attribute",
+            "attribute": "ra_dose_key",
+            "operator": "==",
+            "value": "inflectra_200"
+          },
+          "transition": "Give_inflectra_200"
+        },
+        {
+          "condition": {
+            "condition_type": "Attribute",
+            "attribute": "ra_dose_key",
+            "operator": "==",
+            "value": "inflectra_300"
+          },
+          "transition": "Give_inflectra_300"
+        },
+        {
+          "condition": {
+            "condition_type": "Attribute",
+            "attribute": "ra_dose_key",
+            "operator": "==",
+            "value": "inflectra_400"
+          },
+          "transition": "Give_inflectra_400"
+        },
+        {
+          "condition": {
+            "condition_type": "Attribute",
+            "attribute": "ra_dose_key",
+            "operator": "==",
+            "value": "remicade_100"
+          },
+          "transition": "Give_remicade_100"
+        },
+        {
+          "condition": {
+            "condition_type": "Attribute",
+            "attribute": "ra_dose_key",
+            "operator": "==",
+            "value": "remicade_200"
+          },
+          "transition": "Give_remicade_200"
+        },
+        {
+          "condition": {
+            "condition_type": "Attribute",
+            "attribute": "ra_dose_key",
+            "operator": "==",
+            "value": "remicade_300"
+          },
+          "transition": "Give_remicade_300"
+        },
+        {
+          "condition": {
+            "condition_type": "Attribute",
+            "attribute": "ra_dose_key",
+            "operator": "==",
+            "value": "remicade_400"
+          },
+          "transition": "Give_remicade_400"
+        },
+        {
+          "condition": {
+            "condition_type": "Attribute",
+            "attribute": "ra_dose_key",
+            "operator": "==",
+            "value": "cimzia_400"
+          },
+          "transition": "Give_cimzia_400"
+        },
+        {
+          "condition": {
+            "condition_type": "Attribute",
+            "attribute": "ra_dose_key",
+            "operator": "==",
+            "value": "orencia_500"
+          },
+          "transition": "Give_orencia_500"
+        },
+        {
+          "condition": {
+            "condition_type": "Attribute",
+            "attribute": "ra_dose_key",
+            "operator": "==",
+            "value": "orencia_750"
+          },
+          "transition": "Give_orencia_750"
+        },
+        {
+          "condition": {
+            "condition_type": "Attribute",
+            "attribute": "ra_dose_key",
+            "operator": "==",
+            "value": "orencia_1000"
+          },
+          "transition": "Give_orencia_1000"
+        },
+        {
+          "condition": {
+            "condition_type": "Attribute",
+            "attribute": "ra_dose_key",
+            "operator": "==",
+            "value": "simponi_aria_60"
+          },
+          "transition": "Give_simponi_aria_60"
+        },
+        {
+          "condition": {
+            "condition_type": "Attribute",
+            "attribute": "ra_dose_key",
+            "operator": "==",
+            "value": "simponi_aria_80"
+          },
+          "transition": "Give_simponi_aria_80"
+        },
+        {
+          "condition": {
+            "condition_type": "Attribute",
+            "attribute": "ra_dose_key",
+            "operator": "==",
+            "value": "simponi_aria_100"
+          },
+          "transition": "Give_simponi_aria_100"
+        },
+        {
+          "condition": {
+            "condition_type": "Attribute",
+            "attribute": "ra_dose_key",
+            "operator": "==",
+            "value": "simponi_aria_120"
+          },
+          "transition": "Give_simponi_aria_120"
+        },
+        {
+          "condition": {
+            "condition_type": "Attribute",
+            "attribute": "ra_dose_key",
+            "operator": "==",
+            "value": "simponi_aria_140"
+          },
+          "transition": "Give_simponi_aria_140"
+        },
+        {
+          "condition": {
+            "condition_type": "Attribute",
+            "attribute": "ra_dose_key",
+            "operator": "==",
+            "value": "simponi_aria_160"
+          },
+          "transition": "Give_simponi_aria_160"
+        },
+        {
+          "condition": {
+            "condition_type": "Attribute",
+            "attribute": "ra_dose_key",
+            "operator": "==",
+            "value": "simponi_aria_180"
+          },
+          "transition": "Give_simponi_aria_180"
+        },
+        {
+          "condition": {
+            "condition_type": "Attribute",
+            "attribute": "ra_dose_key",
+            "operator": "==",
+            "value": "simponi_aria_200"
+          },
+          "transition": "Give_simponi_aria_200"
+        },
+        {
+          "condition": {
+            "condition_type": "Attribute",
+            "attribute": "ra_dose_key",
+            "operator": "==",
+            "value": "simponi_aria_220"
+          },
+          "transition": "Give_simponi_aria_220"
+        },
+        {
+          "condition": {
+            "condition_type": "Attribute",
+            "attribute": "ra_dose_key",
+            "operator": "==",
+            "value": "simponi_aria_240"
+          },
+          "transition": "Give_simponi_aria_240"
+        },
+        {
+          "condition": {
+            "condition_type": "Attribute",
+            "attribute": "ra_dose_key",
+            "operator": "==",
+            "value": "simponi_aria_260"
+          },
+          "transition": "Give_simponi_aria_260"
+        },
+        {
+          "condition": {
+            "condition_type": "Attribute",
+            "attribute": "ra_dose_key",
+            "operator": "==",
+            "value": "simponi_aria_280"
+          },
+          "transition": "Give_simponi_aria_280"
+        },
+        {
+          "transition": "Terminal"
+        }
+      ]
+    },
+    "Give_inflectra_100": {
+      "type": "MedicationOrder",
+      "reason": "ra_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "1790546",
+          "display": "Infliximab-dyyb 100 MG Injection [Inflectra]"
+        }
+      ],
+      "administration": true,
+      "prescription": {
+        "dosage": {
+          "amount": 100,
+          "frequency": 1,
+          "period": 8,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 8,
+          "unit": "weeks"
+        }
+      },
+      "direct_transition": "Terminal"
+    },
+    "Give_inflectra_200": {
+      "type": "MedicationOrder",
+      "reason": "ra_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "1790546",
+          "display": "Infliximab-dyyb 100 MG Injection [Inflectra]"
+        }
+      ],
+      "administration": true,
+      "prescription": {
+        "dosage": {
+          "amount": 200,
+          "frequency": 1,
+          "period": 8,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 8,
+          "unit": "weeks"
+        }
+      },
+      "direct_transition": "Terminal"
+    },
+    "Give_inflectra_300": {
+      "type": "MedicationOrder",
+      "reason": "ra_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "1790546",
+          "display": "Infliximab-dyyb 100 MG Injection [Inflectra]"
+        }
+      ],
+      "administration": true,
+      "prescription": {
+        "dosage": {
+          "amount": 300,
+          "frequency": 1,
+          "period": 8,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 8,
+          "unit": "weeks"
+        }
+      },
+      "direct_transition": "Terminal"
+    },
+    "Give_inflectra_400": {
+      "type": "MedicationOrder",
+      "reason": "ra_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "1790546",
+          "display": "Infliximab-dyyb 100 MG Injection [Inflectra]"
+        }
+      ],
+      "administration": true,
+      "prescription": {
+        "dosage": {
+          "amount": 400,
+          "frequency": 1,
+          "period": 8,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 8,
+          "unit": "weeks"
+        }
+      },
+      "direct_transition": "Terminal"
+    },
+    "Give_remicade_100": {
+      "type": "MedicationOrder",
+      "reason": "ra_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "213361",
+          "display": "Infliximab 100 MG Injection [Remicade]"
+        }
+      ],
+      "administration": true,
+      "prescription": {
+        "dosage": {
+          "amount": 100,
+          "frequency": 1,
+          "period": 8,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 8,
+          "unit": "weeks"
+        }
+      },
+      "direct_transition": "Terminal"
+    },
+    "Give_remicade_200": {
+      "type": "MedicationOrder",
+      "reason": "ra_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "213361",
+          "display": "Infliximab 100 MG Injection [Remicade]"
+        }
+      ],
+      "administration": true,
+      "prescription": {
+        "dosage": {
+          "amount": 200,
+          "frequency": 1,
+          "period": 8,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 8,
+          "unit": "weeks"
+        }
+      },
+      "direct_transition": "Terminal"
+    },
+    "Give_remicade_300": {
+      "type": "MedicationOrder",
+      "reason": "ra_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "213361",
+          "display": "Infliximab 100 MG Injection [Remicade]"
+        }
+      ],
+      "administration": true,
+      "prescription": {
+        "dosage": {
+          "amount": 300,
+          "frequency": 1,
+          "period": 8,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 8,
+          "unit": "weeks"
+        }
+      },
+      "direct_transition": "Terminal"
+    },
+    "Give_remicade_400": {
+      "type": "MedicationOrder",
+      "reason": "ra_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "213361",
+          "display": "Infliximab 100 MG Injection [Remicade]"
+        }
+      ],
+      "administration": true,
+      "prescription": {
+        "dosage": {
+          "amount": 400,
+          "frequency": 1,
+          "period": 8,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 8,
+          "unit": "weeks"
+        }
+      },
+      "direct_transition": "Terminal"
+    },
+    "Give_cimzia_400": {
+      "type": "MedicationOrder",
+      "reason": "ra_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "795081",
+          "display": "Certolizumab pegol 200 MG Injection"
+        }
+      ],
+      "administration": true,
+      "prescription": {
+        "dosage": {
+          "amount": 400,
+          "frequency": 1,
+          "period": 4,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 4,
+          "unit": "weeks"
+        }
+      },
+      "direct_transition": "Terminal"
+    },
+    "Give_orencia_500": {
+      "type": "MedicationOrder",
+      "reason": "ra_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "616015",
+          "display": "Abatacept 250 MG Injection"
+        }
+      ],
+      "administration": true,
+      "prescription": {
+        "dosage": {
+          "amount": 500,
+          "frequency": 1,
+          "period": 4,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 4,
+          "unit": "weeks"
+        }
+      },
+      "direct_transition": "Terminal"
+    },
+    "Give_orencia_750": {
+      "type": "MedicationOrder",
+      "reason": "ra_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "616015",
+          "display": "Abatacept 250 MG Injection"
+        }
+      ],
+      "administration": true,
+      "prescription": {
+        "dosage": {
+          "amount": 750,
+          "frequency": 1,
+          "period": 4,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 4,
+          "unit": "weeks"
+        }
+      },
+      "direct_transition": "Terminal"
+    },
+    "Give_orencia_1000": {
+      "type": "MedicationOrder",
+      "reason": "ra_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "616015",
+          "display": "Abatacept 250 MG Injection"
+        }
+      ],
+      "administration": true,
+      "prescription": {
+        "dosage": {
+          "amount": 1000,
+          "frequency": 1,
+          "period": 4,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 4,
+          "unit": "weeks"
+        }
+      },
+      "direct_transition": "Terminal"
+    },
+    "Give_simponi_aria_60": {
+      "type": "MedicationOrder",
+      "reason": "ra_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "1431647",
+          "display": "Simponi Aria 50 MG in 4 mL Injection"
+        }
+      ],
+      "administration": true,
+      "prescription": {
+        "dosage": {
+          "amount": 60,
+          "frequency": 1,
+          "period": 8,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 8,
+          "unit": "weeks"
+        }
+      },
+      "direct_transition": "Terminal"
+    },
+    "Give_simponi_aria_80": {
+      "type": "MedicationOrder",
+      "reason": "ra_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "1431647",
+          "display": "Simponi Aria 50 MG in 4 mL Injection"
+        }
+      ],
+      "administration": true,
+      "prescription": {
+        "dosage": {
+          "amount": 80,
+          "frequency": 1,
+          "period": 8,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 8,
+          "unit": "weeks"
+        }
+      },
+      "direct_transition": "Terminal"
+    },
+    "Give_simponi_aria_100": {
+      "type": "MedicationOrder",
+      "reason": "ra_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "1431647",
+          "display": "Simponi Aria 50 MG in 4 mL Injection"
+        }
+      ],
+      "administration": true,
+      "prescription": {
+        "dosage": {
+          "amount": 100,
+          "frequency": 1,
+          "period": 8,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 8,
+          "unit": "weeks"
+        }
+      },
+      "direct_transition": "Terminal"
+    },
+    "Give_simponi_aria_120": {
+      "type": "MedicationOrder",
+      "reason": "ra_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "1431647",
+          "display": "Simponi Aria 50 MG in 4 mL Injection"
+        }
+      ],
+      "administration": true,
+      "prescription": {
+        "dosage": {
+          "amount": 120,
+          "frequency": 1,
+          "period": 8,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 8,
+          "unit": "weeks"
+        }
+      },
+      "direct_transition": "Terminal"
+    },
+    "Give_simponi_aria_140": {
+      "type": "MedicationOrder",
+      "reason": "ra_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "1431647",
+          "display": "Simponi Aria 50 MG in 4 mL Injection"
+        }
+      ],
+      "administration": true,
+      "prescription": {
+        "dosage": {
+          "amount": 140,
+          "frequency": 1,
+          "period": 8,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 8,
+          "unit": "weeks"
+        }
+      },
+      "direct_transition": "Terminal"
+    },
+    "Give_simponi_aria_160": {
+      "type": "MedicationOrder",
+      "reason": "ra_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "1431647",
+          "display": "Simponi Aria 50 MG in 4 mL Injection"
+        }
+      ],
+      "administration": true,
+      "prescription": {
+        "dosage": {
+          "amount": 160,
+          "frequency": 1,
+          "period": 8,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 8,
+          "unit": "weeks"
+        }
+      },
+      "direct_transition": "Terminal"
+    },
+    "Give_simponi_aria_180": {
+      "type": "MedicationOrder",
+      "reason": "ra_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "1431647",
+          "display": "Simponi Aria 50 MG in 4 mL Injection"
+        }
+      ],
+      "administration": true,
+      "prescription": {
+        "dosage": {
+          "amount": 180,
+          "frequency": 1,
+          "period": 8,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 8,
+          "unit": "weeks"
+        }
+      },
+      "direct_transition": "Terminal"
+    },
+    "Give_simponi_aria_200": {
+      "type": "MedicationOrder",
+      "reason": "ra_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "1431647",
+          "display": "Simponi Aria 50 MG in 4 mL Injection"
+        }
+      ],
+      "administration": true,
+      "prescription": {
+        "dosage": {
+          "amount": 200,
+          "frequency": 1,
+          "period": 8,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 8,
+          "unit": "weeks"
+        }
+      },
+      "direct_transition": "Terminal"
+    },
+    "Give_simponi_aria_220": {
+      "type": "MedicationOrder",
+      "reason": "ra_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "1431647",
+          "display": "Simponi Aria 50 MG in 4 mL Injection"
+        }
+      ],
+      "administration": true,
+      "prescription": {
+        "dosage": {
+          "amount": 220,
+          "frequency": 1,
+          "period": 8,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 8,
+          "unit": "weeks"
+        }
+      },
+      "direct_transition": "Terminal"
+    },
+    "Give_simponi_aria_240": {
+      "type": "MedicationOrder",
+      "reason": "ra_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "1431647",
+          "display": "Simponi Aria 50 MG in 4 mL Injection"
+        }
+      ],
+      "administration": true,
+      "prescription": {
+        "dosage": {
+          "amount": 240,
+          "frequency": 1,
+          "period": 8,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 8,
+          "unit": "weeks"
+        }
+      },
+      "direct_transition": "Terminal"
+    },
+    "Give_simponi_aria_260": {
+      "type": "MedicationOrder",
+      "reason": "ra_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "1431647",
+          "display": "Simponi Aria 50 MG in 4 mL Injection"
+        }
+      ],
+      "administration": true,
+      "prescription": {
+        "dosage": {
+          "amount": 260,
+          "frequency": 1,
+          "period": 8,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 8,
+          "unit": "weeks"
+        }
+      },
+      "direct_transition": "Terminal"
+    },
+    "Give_simponi_aria_280": {
+      "type": "MedicationOrder",
+      "reason": "ra_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "1431647",
+          "display": "Simponi Aria 50 MG in 4 mL Injection"
+        }
+      ],
+      "administration": true,
+      "prescription": {
+        "dosage": {
+          "amount": 280,
+          "frequency": 1,
+          "period": 8,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 8,
+          "unit": "weeks"
+        }
+      },
+      "direct_transition": "Terminal"
+    },
+    "Terminal": {
+      "type": "Terminal"
+    }
+  }
+}

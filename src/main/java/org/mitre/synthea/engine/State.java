@@ -1608,6 +1608,10 @@ public abstract class State implements Cloneable, Serializable {
     // ex "medical aim achieved", "ineffective", "avoid interaction", "side effect", etc
     private static final Code EXPIRED = new Code("SNOMED-CT", "182840001",
         "Drug treatment stopped - medical advice");
+    // [RA-PA EDIT 1/5] Optional stop reason set in the module JSON ("reason": {system, code,
+    // display}). When absent, the original default (EXPIRED) is used, so existing modules are
+    // unaffected. Exported as MedicationRequest.statusReason by FhirR4 (RA-PA EDIT 3/5).
+    private Code reason;
 
     @Override
     public MedicationEnd clone() {
@@ -1617,14 +1621,15 @@ public abstract class State implements Cloneable, Serializable {
 
     @Override
     public boolean process(Person person, long time) {
+      Code stopReason = (reason != null) ? reason : EXPIRED;
       if (medicationOrder != null) {
-        person.record.medicationEndByState(time, medicationOrder, EXPIRED);
+        person.record.medicationEndByState(time, medicationOrder, stopReason);
       } else if (referencedByAttribute != null) {
         Medication medication = (Medication) person.attributes.get(referencedByAttribute);
         medication.stop = time;
-        person.record.medicationEnd(time, medication.type, EXPIRED);
+        person.record.medicationEnd(time, medication.type, stopReason);
       } else if (codes != null) {
-        codes.forEach(code -> person.record.medicationEnd(time, code.code, EXPIRED));
+        codes.forEach(code -> person.record.medicationEnd(time, code.code, stopReason));
       }
       return true;
     }

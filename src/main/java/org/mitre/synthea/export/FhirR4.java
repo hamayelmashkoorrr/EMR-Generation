@@ -2365,6 +2365,21 @@ public class FhirR4 {
 
     if (medication.stop != 0L) {
       medicationResource.setStatus(MedicationRequestStatus.COMPLETED);
+      // [RA-PA EDIT 2/5] Write the stop date that Synthea already tracks internally, so the
+      // length of a medication trial can be read from the file. Stored as
+      // dispenseRequest.validityPeriod (start = order date, end = stop date). Skipped for
+      // one-off administrations, whose stop equals their start.
+      if (medication.stop > medication.start) {
+        medicationResource.getDispenseRequest().setValidityPeriod(new Period()
+            .setStart(new Date(medication.start))
+            .setEnd(new Date(medication.stop)));
+      }
+      // [RA-PA EDIT 3/5] Write why the medication was stopped (from MedicationEnd "reason",
+      // RA-PA EDIT 1/5) as MedicationRequest.statusReason.
+      if (medication.stopReason != null && medication.stop > medication.start) {
+        medicationResource.setStatusReason(
+            mapCodeToCodeableConcept(medication.stopReason, SNOMED_URI));
+      }
     } else {
       medicationResource.setStatus(MedicationRequestStatus.ACTIVE);
     }
@@ -2412,6 +2427,13 @@ public class FhirR4 {
 
         Quantity dose = new SimpleQuantity().setValue(
             rxInfo.get("dosage").getAsJsonObject().get("amount").getAsDouble());
+        // [RA-PA EDIT 4/5] Optional "dose_unit" inside the module's prescription.dosage block
+        // (e.g. "mg"), written as a UCUM unit. Without it the dose stays unitless, as before.
+        if (rxInfo.get("dosage").getAsJsonObject().has("dose_unit")) {
+          String doseUnit =
+              rxInfo.get("dosage").getAsJsonObject().get("dose_unit").getAsString();
+          dose.setUnit(doseUnit).setSystem("http://unitsofmeasure.org").setCode(doseUnit);
+        }
 
         DosageDoseAndRateComponent dosageDetails = new DosageDoseAndRateComponent();
         dosageDetails.setType(new CodeableConcept().addCoding(
@@ -2504,6 +2526,12 @@ public class FhirR4 {
       if ((rxInfo.has("dosage")) && (!rxInfo.has("as_needed"))) {
         Quantity dose = new SimpleQuantity()
             .setValue(rxInfo.get("dosage").getAsJsonObject().get("amount").getAsDouble());
+        // [RA-PA EDIT 4/5, administration side] same optional "dose_unit" as above.
+        if (rxInfo.get("dosage").getAsJsonObject().has("dose_unit")) {
+          String doseUnit =
+              rxInfo.get("dosage").getAsJsonObject().get("dose_unit").getAsString();
+          dose.setUnit(doseUnit).setSystem("http://unitsofmeasure.org").setCode(doseUnit);
+        }
         dosage.setDose((SimpleQuantity) dose);
 
         if (rxInfo.has("instructions")) {
@@ -3323,14 +3351,18 @@ public class FhirR4 {
                   .setSystem(SYNTHEA_IDENTIFIER)
                   .setValue(clinician.getOrganization().getResourceID()))
           .setDisplay(clinician.getOrganization().name));
-      practitionerRole.addCode(
-          mapCodeToCodeableConcept(
-              new Code("http://nucc.org/provider-taxonomy", "208D00000X", "General Practice Physician"),
-              null));
-      practitionerRole.addSpecialty(
-          mapCodeToCodeableConcept(
-              new Code("http://nucc.org/provider-taxonomy", "208D00000X", "General Practice Physician"),
-              null));
+      // [RA-PA EDIT 5/5] Use the clinician's actual specialty instead of always writing
+      // General Practice. RHEUMATOLOGY -> NUCC 207RR0500X "Rheumatology Physician"; any other
+      // specialty keeps the original General Practice code (208D00000X).
+      Code specialtyCode = new Code("http://nucc.org/provider-taxonomy", "208D00000X",
+          "General Practice Physician");
+      Object clinicianSpecialty = clinician.attributes.get(Clinician.SPECIALTY);
+      if ("RHEUMATOLOGY".equals(clinicianSpecialty)) {
+        specialtyCode = new Code("http://nucc.org/provider-taxonomy", "207RR0500X",
+            "Rheumatology Physician");
+      }
+      practitionerRole.addCode(mapCodeToCodeableConcept(specialtyCode, null));
+      practitionerRole.addSpecialty(mapCodeToCodeableConcept(specialtyCode, null));
       practitionerRole.addLocation()
           .setIdentifier(new Identifier()
                   .setSystem(SYNTHEA_IDENTIFIER)

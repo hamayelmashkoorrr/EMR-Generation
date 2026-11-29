@@ -1,0 +1,105 @@
+file,drug,start,age_at_start,payer_at_start,infliximab,mtx_doses_mg,mtx_active,mtx_intolerance,cdai_baseline,cdai_last,doses_given,expected
+Agustín529_Carmona375_2e45a181-733c-2e83-8755-f3bced16762a.json,Orencia,2008-03-31,42,Blue Shield of California Medi-Cal,Remicade,7.5/20.0,False,False,32.6,8.8,14,pass
+Alethia102_Osinski784_58088526-13e7-adb4-c116-b954238f0624.json,Orencia,2008-02-17,54,Cigna Commercial,-,7.5/20.0,True,False,30.5,5.3,14,FAIL: infliximab NOT stopped
+Alton320_Zulauf375_f1d75008-8b6f-61be-6e4f-b952d6e7a493.json,Simponi Aria,2020-04-22,64,Cigna Commercial,Inflectra,7.5/20.0,True,False,33.7,3.5,8,pass
+Alysia661_Ilse197_Fay398_967c2b8c-3214-1975-7c8b-da2b53a5420f.json,Orencia,2007-09-18,50,Cigna Commercial,Remicade,7.5/20.0,True,False,23.3,6.9,14,pass
+Anamaria46_Akilah516_Legros616_31324004-4190-0e23-f843-7f26ca606e9a.json,Simponi Aria,2016-11-14,57,Cigna Commercial,Remicade,7.5,True,False,25.2,7,8,FAIL: MTX never 20mg
+Anibal473_Connelly992_023b4271-21a0-8a8f-7b25-a5f898e3c16b.json,Orencia,2023-07-05,69,Humana Medicare Advantage,Inflectra,7.5/20.0,True,False,26.5,8.8,14,pass
+Arturo47_Marrero674_ab24aa3e-8993-298f-cf7c-d59b7a6a0bb1.json,Simponi Aria,2025-06-06,72,Humana Medicare Advantage,Inflectra,7.5/20.0,True,False,34.2,9.3,8,pass
+Barabara924_Salina386_Mann644_a86aa18b-ca35-c852-1c16-911a98f5e2cf.json,Simponi Aria,2022-04-14,55,UnitedHealthcare Commercial,Inflectra,7.5/20.0,True,False,25.1,6.1,8,pass
+Beatriz277_Ramona980_Menchaca276_746c3bf0-d0ec-9500-4069-e5b58edcad99.json,Orencia,2016-07-07,52,UnitedHealthcare Commercial,Remicade,7.5/20.0,False,False,35.2,8,14,pass
+Bethann490_Williamson769_c5c88dab-6e29-6578-bd15-3400b08d1ec9.json,Orencia,2009-06-20,58,Cigna Commercial,Remicade,7.5/20.0,True,False,34.4,7.3,14,pass
+Blanca837_Margarita164_Candelaria844_cb6e955d-896d-1150-a902-e72a62814ffc.json,Simponi Aria,2014-06-09,57,Blue Shield of California Medi-Cal,Remicade,7.5/20.0,True,False,31.1,3.8,8,FAIL: (BSCA: Remicade not a preferred infliximab)
+Boyce638_Bradtke547_c6773c5e-a83e-887a-9a70-ab7e0dfd5ea4.json,Orencia,2009-10-19,67,Humana Medicare Advantage,Remicade,7.5/20.0,False,False,34.6,38,14,FAIL: poor response
+Boyce638_Terry864_063bc9af-09b1-5305-9e68-cc1c8d0d54f7.json,Orencia,2007-06-25,47,UnitedHealthcare Commercial,-,7.5/20.0,True,False,32.1,6.1,14,FAIL: NO infliximab
+Brunilda665_Effertz744_04dba5e3-befc-a844-f2d7-4346fa9b3d7b.json,Simponi Aria,2019-07-20,49,Cigna Commercial,Inflectra,7.5/20.0,True,False,24,9.3,8,pass
+Bud153_Balistreri607_9241a31e-ebe5-cd17-4f29-9e4e2bf856a7.json,Cimzia,2019-06-12,70,Humana Medicare Advantage,Inflectra,7.5/20.0,False,False,34.7,3.2,14,pass
+Caridad510_Ulloa39_ca3c3534-afa2-3817-adc7-31e3b599a96e.json,Orencia,2008-01-28,44,UnitedHealthcare Commercial,Remicade,7.5/20.0,False,False,31,3.8,14,pass
+Carrie738_Opal236_Schultz619_58856c72-d2b1-94d9-20a3-d40ff0dd4c58.json,Orencia,2008-09-15,40,UnitedHealthcare Commercial,Remicade,7.5/20.0,False,False,35.3,3.1,14,pass
+Carroll471_Johns824_1fe2417d-220d-36bc-2eaa-e0a609ded07d.json,Cimzia,2025-02-28,74,Humana Medicare Advantage,Inflectra,7.5/20.0,True,False,27.5,4.2,14,pass
+Cecilia788_Trujillo801_789894ef-ae62-f95b-928f-0915d1f53242.json,Simponi Aria,2024-10-02,71,Humana Medicare Advantage,Inflectra,7.5/20.0,True,False,30.9,9.8,8,pass
+Cory323_Harris789_2ce2dcda-2498-f079-43d1-70f0ad96006b.json,Orencia,2006-06-18,51,Cigna Commercial,Remicade,7.5/20.0,False,False,23.6,5.2,14,pass
+Daron260_Luettgen772_e19f3fed-3838-9401-3dd0-3b9a8940fd24.json,Simponi Aria,2014-12-15,71,Humana Medicare Advantage,Remicade,7.5/20.0,True,False,31.5,10,8,pass
+Davis923_Predovic534_51793311-1681-5131-cf7c-cb510ecf47fd.json,Cimzia,2018-12-15,77,Humana Medicare Advantage,Inflectra,7.5/20.0,True,False,28.3,8.1,14,pass
+Debera99_Onita767_Stehr398_3e3b36b4-4080-96a1-76bc-34d0a63c44ea.json,Cimzia,2018-02-02,57,UnitedHealthcare Commercial,Inflectra,7.5/20.0,True,False,39.6,7.8,14,pass
+Deirdre267_Pacocha935_344a8cc8-7902-1052-a315-000618267c7b.json,Orencia,2009-07-10,55,Cigna Commercial,Remicade,7.5/20.0,False,False,37,7.1,14,pass
+Delmy607_Sharron285_Jast432_c50ad3c4-4b32-9bdd-1d76-9387e20bfe17.json,Cimzia,2016-07-10,71,Humana Medicare Advantage,Remicade,7.5/20.0,False,False,27.6,7.7,14,pass
+Derick144_Cummings51_d143cea4-4aa4-b912-007c-071d8754651c.json,Orencia,2008-11-05,62,Blue Shield of California Medi-Cal,Remicade,7.5/20.0,True,False,39.2,9.6,14,pass
+Domingo513_Cormier289_510ef3e2-72e6-34cc-b3c0-be29d37d8e4f.json,Orencia,2008-04-18,47,Cigna Commercial,Remicade,7.5/20.0,False,False,27.8,4.5,14,pass
+Donn979_Moen819_a83e8e2f-1f6c-99ac-edec-3122eae12580.json,Orencia,2009-01-08,51,Cigna Commercial,Remicade,7.5/20.0,False,False,24,8.4,14,pass
+Dorian295_Adele475_Gusikowski974_cadab617-0b24-1211-fd67-9ae2cd1e571e.json,Orencia,2026-02-25,63,UnitedHealthcare Commercial,Inflectra,7.5/20.0,False,False,27.9,7.5,11,pass
+Dorotea472_Correa904_7aea0a9d-8121-a743-7381-7f91bb00f731.json,Cimzia,2012-03-21,66,Blue Shield of California Medi-Cal,Remicade,7.5/20.0,True,False,39,6,14,pass
+Dorsey40_Hane680_f36f15da-e770-a8d8-14a8-7fcfd20d6058.json,Cimzia,2023-02-05,60,Cigna Commercial,Inflectra,7.5/20.0,False,False,37.9,9.6,14,pass
+Dylan44_Conroy74_12d37067-ff6e-4e5a-cb48-4bf5dcb6f099.json,Orencia,2012-10-04,67,Humana Medicare Advantage,Remicade,7.5/20.0,False,False,37.5,5.8,14,pass
+Eleonora961_Colleen54_Kerluke267_041e8b8e-83d4-a821-4dff-efd29dfbe1e7.json,Cimzia,2014-04-14,56,Blue Shield of California Medi-Cal,-,7.5/20.0,False,False,39.8,9.2,14,FAIL: NO infliximab
+Eliz744_Zieme486_c878d9b8-fc4f-0245-1e54-ec928c4afd61.json,Orencia,2008-08-17,47,Blue Shield of California Medi-Cal,Remicade,7.5/20.0,False,False,30.1,8.8,14,pass
+Elke785_Parker433_10414886-3d9f-c79a-b631-70f8a0fd148d.json,Orencia,2024-04-04,73,Humana Medicare Advantage,Inflectra,7.5,True,False,34.1,6.9,14,FAIL: MTX never 20mg
+Erich201_Marquardt819_c2e77d68-53be-8400-2572-52c56893e678.json,Orencia,2017-05-03,58,Cigna Commercial,Inflectra,7.5/20.0,False,False,30.8,4.7,14,pass
+Fleta652_Breanna581_Simonis280_fe8aa502-e782-00be-e375-b9f4603049d0.json,Simponi Aria,2020-11-15,63,Cigna Commercial,Inflectra,7.5/20.0,True,False,37.7,5.5,8,pass
+Gonzalo160_Heidenreich818_4add5dae-061a-bd6a-9ae7-e72ce40dac87.json,Cimzia,2020-08-31,52,UnitedHealthcare Commercial,Inflectra,7.5/20.0,False,False,23.7,9,14,pass
+Helene803_Rosenbaum794_01c660db-5113-0f46-20e0-b728f89970b9.json,Orencia,2010-05-04,61,Blue Shield of California Medi-Cal,Remicade,7.5/20.0,True,False,32.9,6.8,14,pass
+Hiroko446_Spencer878_b84fa188-eb72-1cda-88f0-ad2ca48ad90d.json,Orencia,2013-11-01,48,Blue Shield of California Medi-Cal,Remicade,7.5,False,False,37.1,5.5,14,FAIL: MTX never 20mg
+Irene779_Lucia634_Orta736_a76c0259-2e80-aeac-6ab7-9ae34227abf1.json,Simponi Aria,2017-05-27,59,Blue Shield of California Medi-Cal,Inflectra,7.5/20.0,True,False,27.7,6.6,8,pass
+Irving123_Hirthe744_4e3c7855-e456-633b-8d49-c7d158424ebc.json,Cimzia,2019-03-16,60,UnitedHealthcare Commercial,Inflectra,7.5/20.0,False,False,34.8,3.6,14,pass
+Jack927_Stark857_d280833e-e095-6649-f113-e244ee751f21.json,Simponi Aria,2025-05-22,58,Cigna Commercial,Inflectra,7.5/20.0,True,False,33.7,9.4,8,pass
+Jamey282_Von197_453e5812-fd4e-01f0-fb51-8d04652aba98.json,Cimzia,2016-02-09,71,Humana Medicare Advantage,Remicade,7.5/20.0,True,False,33.2,7,14,pass
+Jarrod316_Glover433_beda34d2-0fb5-eb65-afe8-8d574b6b9044.json,Simponi Aria,2022-06-04,50,UnitedHealthcare Commercial,Inflectra,7.5/20.0,True,False,38,9.1,8,pass
+Jarvis643_Hamill307_98807d39-81f3-b8eb-0b8e-47c835d93900.json,Simponi Aria,2020-02-13,55,Cigna Commercial,Inflectra,7.5/20.0,True,False,33.2,8.7,8,pass
+Jayme42_Lisha487_Crist667_3395705e-1628-9145-958d-ef1652eb690e.json,Cimzia,2021-08-15,77,Humana Medicare Advantage,Inflectra,7.5/20.0,False,False,38.7,9.6,14,pass
+Jenae263_Green467_4c6810d4-4921-e465-1ac0-39566a6e5b86.json,Cimzia,2010-09-29,52,Cigna Commercial,Remicade,7.5/20.0,False,False,35.6,5.5,14,pass
+Joi660_Donnelly343_30795651-b503-fad7-ee94-d73d889972ae.json,Orencia,2007-07-14,42,Blue Shield of California Medi-Cal,Remicade,7.5/20.0,True,False,34.4,5.8,14,pass
+Josephina269_Kuhic920_ff9fbf32-99f7-36d8-a349-09b1d733ff60.json,Cimzia,2016-01-14,57,Blue Shield of California Medi-Cal,Remicade,7.5/20.0,True,False,36.9,7.1,14,pass
+Josie226_Elena945_Walter473_c91b5d35-4a53-1e52-9e1e-b8f819a8121c.json,Cimzia,2022-10-12,71,Humana Medicare Advantage,Inflectra,7.5/20.0,True,False,37.3,5.8,14,pass
+Joye57_Martina386_Roob72_b8089f5b-a436-06eb-5b67-f395c25d5184.json,Orencia,2021-12-11,63,UnitedHealthcare Commercial,Inflectra,7.5/20.0,False,False,31.2,7.6,14,pass
+Julio255_Villarreal550_d02155f5-b43e-a867-d00e-d25085ca1dbb.json,Cimzia,2018-11-24,57,Cigna Commercial,Inflectra,7.5/20.0,True,False,25.1,36,14,FAIL: poor response
+Justine412_Pfannerstill264_00a054d4-f191-ce58-f709-dfb178e7b51a.json,Simponi Aria,2024-04-14,78,Humana Medicare Advantage,Inflectra,7.5/20.0,True,False,23.6,5.8,8,pass
+Keiko299_Gislason620_daff7dd9-d726-6a2d-c276-0babdddea99b.json,Cimzia,2023-04-25,60,Cigna Commercial,Inflectra,7.5/20.0,True,False,28.9,4.4,14,pass
+Kirby843_Witting912_ad017340-a1ad-12fe-823e-47aa05042462.json,Simponi Aria,2014-04-02,59,Blue Shield of California Medi-Cal,Remicade,7.5/20.0,False,False,38.8,3.9,8,"FAIL: Simponi w/o MTX, no reason"
+Kristal814_Bong390_Kihn564_fe427462-02c4-8ff8-c332-461e634d3400.json,Simponi Aria,2016-04-20,68,Humana Medicare Advantage,Remicade,7.5/20.0,True,False,23.1,9.7,8,pass
+Lakesha141_Cris921_Green467_b6320353-8c82-f6c6-59d6-5c49923bcbe6.json,Orencia,2012-05-20,61,UnitedHealthcare Commercial,Remicade,7.5/20.0,False,False,37.1,5.4,14,pass
+Lorenzo669_Benavídez820_af13911b-a9b1-de31-1b8c-d69d316894a5.json,Cimzia,2024-05-09,72,Humana Medicare Advantage,Inflectra,7.5/20.0,False,False,26.5,8.1,14,pass
+Lorenzo669_Espinal146_5949209a-6e38-d6c9-0852-5ae4940b4de5.json,Orencia,2008-11-07,37,Cigna Commercial,Remicade,7.5/20.0,False,False,34.9,4.2,14,pass
+Lourdes258_Magdalena964_Bernal586_94fea174-ab6a-db19-ee63-456bc482ebe2.json,Simponi Aria,2016-12-23,58,UnitedHealthcare Commercial,Remicade,7.5/20.0,True,False,31.1,7.7,8,pass
+Lynn917_Lonna614_Herzog843_5d5de63e-a99f-e0c4-009e-7dc211d94948.json,Simponi Aria,2025-12-23,82,Blue Shield of California Medi-Cal,-,7.5/20.0,False,True,36.2,8.3,7,FAIL: NO infliximab
+Maranda920_Song837_Powlowski563_76f6edc1-9726-1102-e09c-117dfc80fb0e.json,Cimzia,2019-07-17,54,UnitedHealthcare Commercial,Inflectra,7.5/20.0,False,False,26.6,8.4,14,pass
+Marc757_Stracke611_be473a8e-2e15-d10a-114b-1b92c9c9cd22.json,Orencia,2006-09-15,63,Cigna Commercial,Remicade,7.5/20.0,True,False,25.7,29.8,14,FAIL: poor response
+Marisol435_Becerra708_a2a6bda9-b608-a580-a578-a29da23fc89c.json,Orencia,2011-11-21,67,Humana Medicare Advantage,Remicade,7.5/20.0,True,False,38.6,5.2,14,pass
+Marlin805_D'Amore443_c6f84896-2512-65c5-b8d6-530764bb1d52.json,Orencia,2020-04-12,63,UnitedHealthcare Commercial,Inflectra,7.5/20.0,False,False,31.8,3.9,14,pass
+Mateo562_Paredes726_03007159-57a5-87f0-ebb8-bfa69d252296.json,Orencia,2008-05-17,47,UnitedHealthcare Commercial,Remicade,7.5/20.0,True,False,38.7,7.1,14,pass
+Mathew182_Kessler503_68478970-20e8-ceaf-4a92-7d4944d3e43c.json,Orencia,2007-01-13,43,UnitedHealthcare Commercial,Remicade,7.5/20.0,True,False,38.5,3.9,14,pass
+Mayte822_Leiva147_e185c8d4-add4-0253-c6ba-d5ee3cac4ec8.json,Orencia,2021-04-06,51,Cigna Commercial,Inflectra,7.5/20.0,False,False,26.1,7.6,14,pass
+Melvin857_Crooks415_4790c0df-dbe6-3219-eaa9-013c262b26f3.json,Orencia,2007-08-20,51,Cigna Commercial,Remicade,7.5/20.0,False,False,37.6,8.6,14,pass
+Mercedes82_Natalia964_Sarabia507_cbbda19c-112c-1ea5-d882-182e868f43b4.json,Cimzia,2017-08-13,47,UnitedHealthcare Commercial,Inflectra,7.5/20.0,True,False,37.3,3.8,14,pass
+Merrill415_Francisco472_Dach178_acfcae3a-b54c-3559-945a-6e12377762a5.json,Orencia,2025-05-08,72,Humana Medicare Advantage,Inflectra,7.5/20.0,False,False,34.5,8.6,14,pass
+Merrill415_Windler79_3b3e6529-1f8a-96df-5b2c-a50f550b60ff.json,Orencia,2012-05-04,68,Humana Medicare Advantage,Remicade,7.5/20.0,True,False,24.5,8,14,pass
+Missy373_Heller342_4b68226c-bc73-823c-cf87-ccac8648959e.json,Orencia,2011-05-16,63,Cigna Commercial,Remicade,7.5/20.0,True,False,37.6,3.9,14,pass
+Mitchel812_Donnelly343_9196ffc7-6c97-0e82-6225-c30768cb9d24.json,Orencia,2012-07-26,55,UnitedHealthcare Commercial,Remicade,7.5/20.0,True,False,29,8.6,14,pass
+Nathanael908_Rosenbaum794_6c818352-84c6-d25f-d595-cb4396e8714f.json,Orencia,2009-07-10,60,UnitedHealthcare Commercial,Remicade,7.5/20.0,False,False,30.8,7.5,14,pass
+Nathanael908_Witting912_ff59ee6f-8efe-a4c1-6085-6a32c79be92d.json,Cimzia,2024-01-02,59,Blue Shield of California Medi-Cal,Inflectra,7.5/20.0,False,False,30.9,5.2,14,pass
+Nicky270_Abernathy524_4a753aa1-d16d-d250-76f5-4016ccac4167.json,Simponi Aria,2024-01-09,73,Humana Medicare Advantage,Inflectra,7.5,False,True,29.6,6.8,8,FAIL: MTX never 20mg
+Ossie995_King743_e08d3e1f-0bd3-a448-87dc-3db2ed1050d4.json,Orencia,2016-10-22,50,UnitedHealthcare Commercial,Remicade,7.5/20.0,False,False,24.7,3.9,14,pass
+Pamela954_Schimmel440_36c772a1-15a0-4fdf-6297-f695b3e4cc5f.json,Cimzia,2026-04-16,67,Humana Medicare Advantage,Inflectra,7.5/20.0,False,False,23.8,5.2,9,pass
+Patricio639_Corrales691_d7fb9a72-c14a-4c37-1353-a5ba29e4f6e2.json,Orencia,2008-01-28,45,Cigna Commercial,Remicade,7.5/20.0,True,False,28.6,3.3,14,pass
+Pilar644_Madera340_644dd97b-e562-112a-81b2-bab2f1feb8b1.json,Simponi Aria,2016-09-20,44,Cigna Commercial,Remicade,7.5/20.0,True,False,27.7,6.7,8,pass
+Porfirio146_Smitham825_9a44b305-bd78-14a9-c5e5-3209d9eb9984.json,Orencia,2026-04-13,55,UnitedHealthcare Commercial,Inflectra,7.5/20.0,True,False,25.5,4.6,10,pass
+Ramiro608_Estévez304_bde51331-61c9-563b-2e68-8aa84670222f.json,Orencia,2010-08-08,48,UnitedHealthcare Commercial,Remicade,7.5/20.0,False,False,25.4,3.6,14,pass
+Raymon366_Satterfield305_920ac811-88af-abfd-c646-f6c7923b3349.json,Orencia,2008-04-05,56,UnitedHealthcare Commercial,Remicade,7.5/20.0,True,False,25.2,5.4,14,pass
+Rodrigo242_Castellanos521_916801cd-9630-856e-a67f-19daae0add2c.json,Orencia,2011-12-02,68,Humana Medicare Advantage,Remicade,7.5/20.0,False,False,33.5,4.4,14,pass
+Rosalia943_Lindsey52_Kiehn525_07a804bc-6a09-8ec2-1321-3add420ebd22.json,Simponi Aria,2020-05-30,64,Cigna Commercial,Inflectra,7.5/20.0,True,False,35.3,6.1,8,pass
+Rueben647_Rowe323_e6d5f104-babe-bb29-4c0a-fd4c8771f04d.json,Orencia,2010-12-07,58,UnitedHealthcare Commercial,Remicade,7.5/20.0,False,False,29.5,3,14,pass
+Sancho742_Manzanares924_74d0ecdc-ecda-fdaf-0f0d-1bd1514e9f3b.json,Orencia,2019-09-24,68,Humana Medicare Advantage,Inflectra,7.5/20.0,False,False,37.9,4,14,pass
+Sara501_Cintrón695_27743384-a627-b1bc-07fc-ab99b6c9cde0.json,Orencia,2024-10-04,64,Cigna Commercial,Inflectra,7.5/20.0,False,False,30.4,4.1,14,pass
+Sarai636_Johns824_414cd0fd-5f85-9746-07c7-3e64468c246c.json,Cimzia,2015-06-26,72,Humana Medicare Advantage,-,7.5/20.0,True,False,29.8,6.6,14,FAIL: NO infliximab
+Shae705_Bechtelar572_4b8e1836-19ab-83bc-81b0-bd9e32e2aeff.json,Orencia,2026-01-25,65,Blue Shield of California Medi-Cal,Inflectra,7.5,False,False,26,4.1,12,FAIL: MTX never 20mg
+Sharyl439_Lupita673_Beahan375_09884bc5-3d71-9ea9-7fe0-9c8205f85806.json,Orencia,2019-02-11,59,UnitedHealthcare Commercial,-,7.5/20.0,True,False,34.3,5,14,FAIL: infliximab NOT stopped
+Soledad678_Matos876_5deb9f8a-67cc-3716-c389-fc447cb15e46.json,Orencia,2016-11-09,73,Humana Medicare Advantage,Remicade,7.5/20.0,True,False,32.8,5.5,14,pass
+Stepanie29_Braun514_456f82db-30b0-ba05-5a36-6bd4d2f12b64.json,Simponi Aria,2024-01-03,71,Blue Shield of California Medi-Cal,Inflectra,7.5/20.0,False,False,32.6,8.1,8,"FAIL: Simponi w/o MTX, no reason"
+Tara292_Tamekia382_Bruen238_2e5cb586-91d0-21d7-d614-4a49c3a7777c.json,Cimzia,2013-04-19,60,Blue Shield of California Medi-Cal,Remicade,7.5/20.0,False,False,24.9,6.6,14,pass
+Tasia358_Alfreda3_Runolfsdottir785_df8adb33-4e71-a9f3-ce9a-10511ddd033f.json,Orencia,2009-03-01,58,UnitedHealthcare Commercial,Remicade,7.5/20.0,False,False,35.9,6.3,14,pass
+Terisa250_Trang668_Brown30_873c94f8-1c44-7bb4-4e7d-e3fc6030cbe1.json,Orencia,2006-07-15,57,UnitedHealthcare Commercial,Remicade,7.5/20.0,False,False,27.1,8.5,14,pass
+Terrell212_Ebert178_fdc18972-6cd4-597c-94f5-50c7e31845b5.json,Simponi Aria,2018-07-07,61,UnitedHealthcare Commercial,Inflectra,7.5/20.0,True,False,27.4,27.4,8,FAIL: poor response
+Verna758_Lisandra920_Rutherford999_dc702421-3900-e783-037a-44dc83642bb0.json,Orencia,2016-11-04,68,Humana Medicare Advantage,Remicade,7.5/20.0,False,False,27.4,5.4,14,pass
+Von197_Rau926_ec45da30-e848-6746-5afe-995faed651ba.json,Cimzia,2012-09-19,41,Cigna Commercial,Remicade,7.5/20.0,False,False,39.4,9.6,14,pass
+Wally311_Walter473_dd5c2c0e-c3ad-7240-0fe6-1faab9e3adac.json,Simponi Aria,2016-07-20,51,Blue Shield of California Medi-Cal,Remicade,7.5/20.0,True,False,25.7,6.1,8,FAIL: (BSCA: Remicade not a preferred infliximab)
+Williemae619_Carrol931_Tromp100_3b4c8b99-a15a-268d-9954-16cd0833a993.json,Simponi Aria,2023-05-07,52,Cigna Commercial,Inflectra,7.5/20.0,False,True,35.1,9.4,8,pass
+Yi864_O'Reilly797_b56d4ac5-df35-68df-b3b9-a47c7a56cf67.json,Cimzia,2014-10-02,43,UnitedHealthcare Commercial,-,7.5/20.0,True,False,36.4,8,14,FAIL: NO infliximab

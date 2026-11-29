@@ -12,7 +12,13 @@
     "1) End_DMARD non-remission branch routes through RA_Biologic_Escalation_Call before Living_With_RA. No other logic was changed.",
     "2) DATA-GENERATION SETTINGS (not epidemiologically realistic): Initial = 100% RA incidence (stock 1%); End_DMARD = 0% remission / 100% escalation (stock 75% / 25%).",
     "   To restore stock behavior: Initial -> 0.01 Delay_Until_Arthritis / 0.99 Terminal; End_DMARD -> 0.75 RA_Ends / 0.25 RA_Biologic_Escalation_Call.",
-    "3) Not changed: the pre-1990 corticosteroid-first path (no DMARD, no biologic) and its 20% remission split."
+    "3) Not changed: the pre-1990 corticosteroid-first path (no DMARD, no biologic) and its 20% remission split.",
+    "--- RA-PA v3 (2026-11) ---",
+    "4) Rheumatoid_Arthritis ConditionOnset stores attribute ra_condition (used as the reason by the add-on).",
+    "5) CDAI (LOINC 75847-4) at diagnosis and at the 12-week methotrexate visit.",
+    "6) Methotrexate has a dose: 7.5 mg weekly, raised to 20 mg weekly at 12 weeks (new order). Total MTX time still 40-60 months.",
+    "7) The escalation branch no longer stops methotrexate; the add-on decides.",
+    "8) RA_PA_Scenario_Dice picks the test scenario (attribute ra_pa_test_scenario)."
   ],
   "states": {
     "Initial": {
@@ -107,7 +113,8 @@
           "display": "Rheumatoid arthritis (disorder)"
         }
       ],
-      "direct_transition": "RA_Diagnosis"
+      "direct_transition": "RA_Diagnosis",
+      "assign_to_attribute": "ra_condition"
     },
     "RA_Diagnosis": {
       "type": "Encounter",
@@ -120,7 +127,28 @@
           "display": "Encounter for problem (procedure)"
         }
       ],
-      "direct_transition": "RA_CarePlan"
+      "direct_transition": "RA_Baseline_CDAI"
+    },
+    "RA_Baseline_CDAI": {
+      "type": "Observation",
+      "category": "survey",
+      "unit": "{score}",
+      "codes": [
+        {
+          "system": "LOINC",
+          "code": "75847-4",
+          "display": "Clinical disease activity index [CDAI]"
+        }
+      ],
+      "range": {
+        "low": 23,
+        "high": 45,
+        "decimals": 1
+      },
+      "direct_transition": "RA_CarePlan",
+      "remarks": [
+        "[RA-PA v3] Baseline disease activity at diagnosis. CDAI >22 = high activity (bands: remission <=2.8, low 2.9-10, moderate 10.1-22, high >22)."
+      ]
     },
     "RA_CarePlan": {
       "type": "CarePlanStart",
@@ -189,7 +217,8 @@
         "Disease-Modifying Anti-Rheumatic Drugs (DMARDs) inhibit or halt the progression ",
         "of rheumatoid arthritis. Although there are side effects, prompt treatment with DMARDs ",
         "can put RA into remission before more serious damage occurs. Typical treatment with ",
-        "DMARDs is 40-50 months. See: https://www.ncbi.nlm.nih.gov/pubmed/10813279"
+        "DMARDs is 40-50 months. See: https://www.ncbi.nlm.nih.gov/pubmed/10813279",
+        "[RA-PA v3] Starting dose 7.5 mg once weekly (methotrexate RA label starting dose); titrated at ~12 weeks."
       ],
       "codes": [
         {
@@ -198,7 +227,21 @@
           "display": "Methotrexate 2.5 MG Oral Tablet"
         }
       ],
-      "direct_transition": "Encounter_Ends_After_DMARD"
+      "direct_transition": "Encounter_Ends_After_DMARD",
+      "prescription": {
+        "dosage": {
+          "amount": 7.5,
+          "frequency": 1,
+          "period": 1,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 12,
+          "unit": "weeks"
+        }
+      },
+      "chronic": true
     },
     "Encounter_Ends_After_DMARD": {
       "type": "EncounterEnd",
@@ -206,23 +249,25 @@
     },
     "DMARD_Treatment_Period": {
       "type": "Delay",
-      "range": {
-        "low": 40,
-        "high": 60,
-        "unit": "months"
+      "exact": {
+        "quantity": 12,
+        "unit": "weeks"
       },
-      "direct_transition": "End_DMARD"
+      "direct_transition": "DMARD_Titration_Visit",
+      "remarks": [
+        "[RA-PA v3] Was one 40-60 month delay. Now 12 weeks on the starting dose, a titration visit, then 37-57 months (same 40-60 month total)."
+      ]
     },
     "End_DMARD": {
-      "type": "MedicationEnd",
-      "medication_order": "DMARD",
+      "type": "Simple",
+      "remarks": [
+        "[RA-PA v3] Was a MedicationEnd. Patients who escalate now KEEP methotrexate (it is continued alongside the biologic, as the infliximab and Simponi Aria labels expect). Only the remission branch stops it.",
+        "Distribution kept from the local patch: 0% remission / 100% escalation (stock 75% / 25%)."
+      ],
       "distributed_transition": [
         {
           "distribution": 0.0,
-          "transition": "RA_Ends",
-          "remarks": [
-            "Treatment with DMARDs is fairly successful - 75% of cases go into remission."
-          ]
+          "transition": "End_DMARD_Remission"
         },
         {
           "distribution": 1.0,
@@ -378,6 +423,225 @@
       "type": "CallSubmodule",
       "submodule": "rheumatology/ra_biologic_escalation",
       "direct_transition": "Living_With_RA"
+    },
+    "DMARD_Titration_Visit": {
+      "type": "Encounter",
+      "encounter_class": "ambulatory",
+      "reason": "ra_condition",
+      "codes": [
+        {
+          "system": "SNOMED-CT",
+          "code": "185389009",
+          "display": "Follow-up visit (procedure)"
+        }
+      ],
+      "direct_transition": "Titration_CDAI",
+      "remarks": [
+        "[RA-PA v3] Methotrexate follow-up: still active after 12 weeks, dose raised."
+      ]
+    },
+    "Titration_CDAI": {
+      "type": "Observation",
+      "category": "survey",
+      "unit": "{score}",
+      "codes": [
+        {
+          "system": "LOINC",
+          "code": "75847-4",
+          "display": "Clinical disease activity index [CDAI]"
+        }
+      ],
+      "range": {
+        "low": 18,
+        "high": 35,
+        "decimals": 1
+      },
+      "direct_transition": "End_DMARD_Starting_Dose",
+      "remarks": [
+        "[RA-PA v3] Still moderate-to-high activity at 12 weeks."
+      ]
+    },
+    "End_DMARD_Starting_Dose": {
+      "type": "MedicationEnd",
+      "medication_order": "DMARD",
+      "remarks": [
+        "[RA-PA v3] Starting-dose order closed (dose change). No reason given, so Synthea writes its default 'Drug treatment stopped - medical advice'."
+      ],
+      "direct_transition": "RA_PA_Scenario_Dice"
+    },
+    "RA_PA_Scenario_Dice": {
+      "type": "Simple",
+      "remarks": [
+        "[RA-PA v3] TEST SCENARIO for the prior-auth matcher (data-generation setting, not epidemiology).",
+        " pass              85%: chart should meet the RA criteria",
+        " no_infliximab      3%: infliximab step skipped (fails 'tried infliximab / TNF first' rules)",
+        " combo_not_stopped  3%: infliximab order left active when the new biologic starts (fails combination exclusion)",
+        " poor_response      3%: follow-up CDAI/CRP/ESR stay high (fails continuation 'positive response')",
+        " no_mtx_no_reason   3%: Simponi Aria with methotrexate stopped and no intolerance recorded (fails concomitant-MTX rules)",
+        " mtx_not_max_dose   3%: methotrexate never raised above 7.5 mg (fails 'trial at maximum dose')",
+        "Stored in attribute ra_pa_test_scenario (internal only - not exported to FHIR)."
+      ],
+      "distributed_transition": [
+        {
+          "distribution": 0.85,
+          "transition": "Scenario_pass"
+        },
+        {
+          "distribution": 0.03,
+          "transition": "Scenario_no_infliximab"
+        },
+        {
+          "distribution": 0.03,
+          "transition": "Scenario_combo_not_stopped"
+        },
+        {
+          "distribution": 0.03,
+          "transition": "Scenario_poor_response"
+        },
+        {
+          "distribution": 0.03,
+          "transition": "Scenario_no_mtx_no_reason"
+        },
+        {
+          "distribution": 0.03,
+          "transition": "Scenario_mtx_not_max_dose"
+        }
+      ]
+    },
+    "Scenario_pass": {
+      "type": "SetAttribute",
+      "attribute": "ra_pa_test_scenario",
+      "value": "pass",
+      "direct_transition": "Titration_Dose_Choice"
+    },
+    "Scenario_no_infliximab": {
+      "type": "SetAttribute",
+      "attribute": "ra_pa_test_scenario",
+      "value": "no_infliximab",
+      "direct_transition": "Titration_Dose_Choice"
+    },
+    "Scenario_combo_not_stopped": {
+      "type": "SetAttribute",
+      "attribute": "ra_pa_test_scenario",
+      "value": "combo_not_stopped",
+      "direct_transition": "Titration_Dose_Choice"
+    },
+    "Scenario_poor_response": {
+      "type": "SetAttribute",
+      "attribute": "ra_pa_test_scenario",
+      "value": "poor_response",
+      "direct_transition": "Titration_Dose_Choice"
+    },
+    "Scenario_no_mtx_no_reason": {
+      "type": "SetAttribute",
+      "attribute": "ra_pa_test_scenario",
+      "value": "no_mtx_no_reason",
+      "direct_transition": "Titration_Dose_Choice"
+    },
+    "Scenario_mtx_not_max_dose": {
+      "type": "SetAttribute",
+      "attribute": "ra_pa_test_scenario",
+      "value": "mtx_not_max_dose",
+      "direct_transition": "Titration_Dose_Choice"
+    },
+    "Titration_Dose_Choice": {
+      "type": "Simple",
+      "conditional_transition": [
+        {
+          "condition": {
+            "condition_type": "Attribute",
+            "attribute": "ra_pa_test_scenario",
+            "operator": "==",
+            "value": "mtx_not_max_dose"
+          },
+          "transition": "DMARD_Stay_Starting_Dose"
+        },
+        {
+          "transition": "DMARD_Max_Dose"
+        }
+      ]
+    },
+    "DMARD_Max_Dose": {
+      "type": "MedicationOrder",
+      "reason": "ra_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "105585",
+          "display": "Methotrexate 2.5 MG Oral Tablet"
+        }
+      ],
+      "chronic": true,
+      "prescription": {
+        "dosage": {
+          "amount": 20,
+          "frequency": 1,
+          "period": 1,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 12,
+          "unit": "weeks"
+        }
+      },
+      "remarks": [
+        "[RA-PA v3] 20 mg once weekly = top of the usual RA range (label: doses above 20 mg/week raise serious adverse reactions). This is the 'maximum dose' that step-therapy rules ask about."
+      ],
+      "direct_transition": "Encounter_Ends_After_Titration"
+    },
+    "DMARD_Stay_Starting_Dose": {
+      "type": "MedicationOrder",
+      "reason": "ra_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "105585",
+          "display": "Methotrexate 2.5 MG Oral Tablet"
+        }
+      ],
+      "chronic": true,
+      "prescription": {
+        "dosage": {
+          "amount": 7.5,
+          "frequency": 1,
+          "period": 1,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 12,
+          "unit": "weeks"
+        }
+      },
+      "remarks": [
+        "[RA-PA v3] Test scenario mtx_not_max_dose: stays at 7.5 mg weekly."
+      ],
+      "direct_transition": "Encounter_Ends_After_Titration"
+    },
+    "Encounter_Ends_After_Titration": {
+      "type": "EncounterEnd",
+      "direct_transition": "DMARD_Maintenance_Period"
+    },
+    "DMARD_Maintenance_Period": {
+      "type": "Delay",
+      "range": {
+        "low": 37,
+        "high": 57,
+        "unit": "months"
+      },
+      "direct_transition": "End_DMARD"
+    },
+    "End_DMARD_Remission": {
+      "type": "MedicationEnd",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "105585",
+          "display": "Methotrexate 2.5 MG Oral Tablet"
+        }
+      ],
+      "direct_transition": "RA_Ends"
     }
   },
   "gmf_version": 1

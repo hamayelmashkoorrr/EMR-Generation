@@ -733,6 +733,39 @@
     },
     "Requested_Drug_Selection": {
       "type": "Simple",
+      "remarks": [
+        "[RA-PA v4] non_rheum_prescriber scenario: the rheumatology visit is closed and the biologic is",
+        "ordered at a general-practice visit instead, so the MedicationRequest's requester is a GP."
+      ],
+      "conditional_transition": [
+        {
+          "condition": {
+            "condition_type": "Attribute",
+            "attribute": "ra_pa_test_scenario",
+            "operator": "==",
+            "value": "non_rheum_prescriber"
+          },
+          "transition": "End_Rheum_Visit_Before_GP_Order"
+        },
+        {
+          "transition": "Requested_Drug_Selection_Core"
+        }
+      ]
+    },
+    "End_Rheum_Visit_Before_GP_Order": {
+      "type": "EncounterEnd",
+      "direct_transition": "GP_Biologic_Order_Visit"
+    },
+    "GP_Biologic_Order_Visit": {
+      "type": "CallSubmodule",
+      "submodule": "rheumatology/ra_visit_gp",
+      "remarks": [
+        "Opens a GENERAL PRACTICE visit and returns with it open; End_Switch_Encounter closes it."
+      ],
+      "direct_transition": "Requested_Drug_Selection_Core"
+    },
+    "Requested_Drug_Selection_Core": {
+      "type": "Simple",
       "conditional_transition": [
         {
           "condition": {

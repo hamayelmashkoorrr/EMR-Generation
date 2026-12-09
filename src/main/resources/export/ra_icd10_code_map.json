@@ -4,5 +4,41 @@
       "code": "M06.9",
       "description": "Rheumatoid arthritis, unspecified"
     }
+  ],
+  "195967001": [
+    {
+      "code": "J45.909",
+      "description": "Unspecified asthma, uncomplicated"
+    }
+  ],
+  "233678006": [
+    {
+      "code": "J45.909",
+      "description": "Unspecified asthma, uncomplicated"
+    }
+  ],
+  "427295004": [
+    {
+      "code": "J45.40",
+      "description": "Moderate persistent asthma, uncomplicated"
+    }
+  ],
+  "10676391000119108": [
+    {
+      "code": "J45.40",
+      "description": "Moderate persistent asthma, uncomplicated"
+    }
+  ],
+  "426656000": [
+    {
+      "code": "J45.50",
+      "description": "Severe persistent asthma, uncomplicated"
+    }
+  ],
+  "10675431000119106": [
+    {
+      "code": "J45.50",
+      "description": "Severe persistent asthma, uncomplicated"
+    }
   ]
 }

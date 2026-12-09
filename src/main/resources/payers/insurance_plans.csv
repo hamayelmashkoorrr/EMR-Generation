@@ -6,3 +6,4 @@ Payer Id,Plan Id,Name,Services Covered,Deductible,Default Coinsurance,Default Co
 50000,50001,Blue Shield of California Medi-Cal,*,0,1.0,0,0,8700,false,false,false,MedicaidEligible,0,,1,RA-PA test target: Medicaid line of business | no patient cost-sharing so RA patients are never dropped to NO_INSURANCE
 60000,60001,UnitedHealthcare Commercial,*,0,1.0,0,0,8700,false,false,false,Generic,0,,2,RA-PA test target: commercial line of business | no patient cost-sharing so RA patients are never dropped to NO_INSURANCE
 80000,80001,Cigna Commercial,*,0,1.0,0,0,8700,false,false,false,Generic,0,,2,RA-PA test target: commercial line of business | no patient cost-sharing so RA patients are never dropped to NO_INSURANCE
+90000,90001,Blue Shield of California Commercial,*,0,1.0,0,0,8700,false,false,false,Generic,0,,2,Asthma-PA test target: commercial line of business (shares under-65 non-Medicaid patients with UHC and Cigna) | no patient cost-sharing

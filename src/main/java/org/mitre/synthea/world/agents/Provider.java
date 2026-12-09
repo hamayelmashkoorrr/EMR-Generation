@@ -666,13 +666,19 @@ public class Provider implements QuadTreeElement, Serializable {
    * @param specialty - which specialty clinicians to generate
    * @return
    */
+  // [PA EDIT C] Running clinician number within this provider. Stock Synthea restarted the
+  // number at 0 for every specialty, so the general practitioner, the rheumatologist, the
+  // allergist and the pulmonologist of one provider all got the SAME identifier, NPI and name,
+  // and a FHIR reference (Practitioner?identifier=...|NPI) could not tell them apart.
+  private transient int clinicianCounter = 0;
+
   private ArrayList<Clinician> generateClinicianList(int numClinicians, String specialty,
       RandomNumberGenerator random) {
     ArrayList<Clinician> clinicians = new ArrayList<Clinician>();
     for (int i = 0; i < numClinicians; i++) {
       Clinician clinician = null;
       clinician = generateClinician(random.getSeed(),
-          Long.parseLong(loaded + "" + i), random);
+          Long.parseLong(loaded + "" + (clinicianCounter++)), random);
       clinician.attributes.put(Clinician.SPECIALTY, specialty);
       clinicians.add(clinician);
     }

@@ -472,39 +472,44 @@
     "RA_PA_Scenario_Dice": {
       "type": "Simple",
       "remarks": [
-        "[RA-PA v3] TEST SCENARIO for the prior-auth matcher (data-generation setting, not epidemiology).",
-        " pass              85%: chart should meet the RA criteria",
-        " no_infliximab      3%: infliximab step skipped (fails 'tried infliximab / TNF first' rules)",
-        " combo_not_stopped  3%: infliximab order left active when the new biologic starts (fails combination exclusion)",
-        " poor_response      3%: follow-up CDAI/CRP/ESR stay high (fails continuation 'positive response')",
-        " no_mtx_no_reason   3%: Simponi Aria with methotrexate stopped and no intolerance recorded (fails concomitant-MTX rules)",
-        " mtx_not_max_dose   3%: methotrexate never raised above 7.5 mg (fails 'trial at maximum dose')",
+        "[RA-PA v4] TEST SCENARIO for the prior-auth matcher (data-generation setting, not epidemiology).",
+        " pass                 70%: chart should meet the RA criteria",
+        " no_infliximab         5%: infliximab step skipped (fails 'tried infliximab / TNF first' rules)",
+        " combo_not_stopped     5%: infliximab order left active when the new biologic starts (fails combination exclusion)",
+        " poor_response         5%: follow-up CDAI/CRP/ESR stay high (fails continuation 'positive response')",
+        " no_mtx_no_reason      5%: Simponi Aria with methotrexate stopped and no intolerance recorded (fails concomitant-MTX rules)",
+        " mtx_not_max_dose      5%: methotrexate never raised above 7.5 mg (fails 'trial at maximum dose')",
+        " non_rheum_prescriber  5%: the biologic is ordered at a general-practice visit (fails 'prescribed by a rheumatologist')",
         "Stored in attribute ra_pa_test_scenario (internal only - not exported to FHIR)."
       ],
       "distributed_transition": [
         {
-          "distribution": 0.85,
+          "distribution": 0.7,
           "transition": "Scenario_pass"
         },
         {
-          "distribution": 0.03,
+          "distribution": 0.05,
           "transition": "Scenario_no_infliximab"
         },
         {
-          "distribution": 0.03,
+          "distribution": 0.05,
           "transition": "Scenario_combo_not_stopped"
         },
         {
-          "distribution": 0.03,
+          "distribution": 0.05,
           "transition": "Scenario_poor_response"
         },
         {
-          "distribution": 0.03,
+          "distribution": 0.05,
           "transition": "Scenario_no_mtx_no_reason"
         },
         {
-          "distribution": 0.03,
+          "distribution": 0.05,
           "transition": "Scenario_mtx_not_max_dose"
+        },
+        {
+          "distribution": 0.05,
+          "transition": "Scenario_non_rheum_prescriber"
         }
       ]
     },
@@ -542,6 +547,12 @@
       "type": "SetAttribute",
       "attribute": "ra_pa_test_scenario",
       "value": "mtx_not_max_dose",
+      "direct_transition": "Titration_Dose_Choice"
+    },
+    "Scenario_non_rheum_prescriber": {
+      "type": "SetAttribute",
+      "attribute": "ra_pa_test_scenario",
+      "value": "non_rheum_prescriber",
       "direct_transition": "Titration_Dose_Choice"
     },
     "Titration_Dose_Choice": {

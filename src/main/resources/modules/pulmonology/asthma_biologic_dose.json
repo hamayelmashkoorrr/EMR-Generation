@@ -1,0 +1,475 @@
+{
+  "name": "Asthma Biologic Dose (one clinic administration)",
+  "remarks": [
+    "Call inside an open visit. Reads asthma_dose_key and records one MedicationAdministration in mg."
+  ],
+  "gmf_version": 1,
+  "states": {
+    "Initial": {
+      "type": "Initial",
+      "conditional_transition": [
+        {
+          "condition": {
+            "condition_type": "Attribute",
+            "attribute": "asthma_dose_key",
+            "operator": "==",
+            "value": "xolair_vial_150_q4"
+          },
+          "transition": "Give_xolair_vial_150_q4"
+        },
+        {
+          "condition": {
+            "condition_type": "Attribute",
+            "attribute": "asthma_dose_key",
+            "operator": "==",
+            "value": "xolair_vial_225_q2"
+          },
+          "transition": "Give_xolair_vial_225_q2"
+        },
+        {
+          "condition": {
+            "condition_type": "Attribute",
+            "attribute": "asthma_dose_key",
+            "operator": "==",
+            "value": "xolair_vial_300_q2"
+          },
+          "transition": "Give_xolair_vial_300_q2"
+        },
+        {
+          "condition": {
+            "condition_type": "Attribute",
+            "attribute": "asthma_dose_key",
+            "operator": "==",
+            "value": "xolair_vial_300_q4"
+          },
+          "transition": "Give_xolair_vial_300_q4"
+        },
+        {
+          "condition": {
+            "condition_type": "Attribute",
+            "attribute": "asthma_dose_key",
+            "operator": "==",
+            "value": "xolair_vial_375_q2"
+          },
+          "transition": "Give_xolair_vial_375_q2"
+        },
+        {
+          "condition": {
+            "condition_type": "Attribute",
+            "attribute": "asthma_dose_key",
+            "operator": "==",
+            "value": "xolair_pfs_150_q4"
+          },
+          "transition": "Give_xolair_pfs_150_q4"
+        },
+        {
+          "condition": {
+            "condition_type": "Attribute",
+            "attribute": "asthma_dose_key",
+            "operator": "==",
+            "value": "xolair_pfs_225_q2"
+          },
+          "transition": "Give_xolair_pfs_225_q2"
+        },
+        {
+          "condition": {
+            "condition_type": "Attribute",
+            "attribute": "asthma_dose_key",
+            "operator": "==",
+            "value": "xolair_pfs_300_q2"
+          },
+          "transition": "Give_xolair_pfs_300_q2"
+        },
+        {
+          "condition": {
+            "condition_type": "Attribute",
+            "attribute": "asthma_dose_key",
+            "operator": "==",
+            "value": "xolair_pfs_300_q4"
+          },
+          "transition": "Give_xolair_pfs_300_q4"
+        },
+        {
+          "condition": {
+            "condition_type": "Attribute",
+            "attribute": "asthma_dose_key",
+            "operator": "==",
+            "value": "xolair_pfs_375_q2"
+          },
+          "transition": "Give_xolair_pfs_375_q2"
+        },
+        {
+          "condition": {
+            "condition_type": "Attribute",
+            "attribute": "asthma_dose_key",
+            "operator": "==",
+            "value": "tezspire_vial_210_q4"
+          },
+          "transition": "Give_tezspire_vial_210_q4"
+        },
+        {
+          "condition": {
+            "condition_type": "Attribute",
+            "attribute": "asthma_dose_key",
+            "operator": "==",
+            "value": "tezspire_pfs_210_q4"
+          },
+          "transition": "Give_tezspire_pfs_210_q4"
+        },
+        {
+          "condition": {
+            "condition_type": "Attribute",
+            "attribute": "asthma_dose_key",
+            "operator": "==",
+            "value": "tezspire_pen_210_q4"
+          },
+          "transition": "Give_tezspire_pen_210_q4"
+        },
+        {
+          "transition": "Terminal"
+        }
+      ]
+    },
+    "Give_xolair_vial_150_q4": {
+      "type": "MedicationOrder",
+      "reason": "asthma_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "1657212",
+          "display": "omalizumab 150 MG Injection [Xolair]"
+        }
+      ],
+      "administration": true,
+      "prescription": {
+        "dosage": {
+          "amount": 150,
+          "frequency": 1,
+          "period": 4,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 4,
+          "unit": "weeks"
+        }
+      },
+      "direct_transition": "Terminal"
+    },
+    "Give_xolair_vial_225_q2": {
+      "type": "MedicationOrder",
+      "reason": "asthma_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "1657212",
+          "display": "omalizumab 150 MG Injection [Xolair]"
+        }
+      ],
+      "administration": true,
+      "prescription": {
+        "dosage": {
+          "amount": 225,
+          "frequency": 1,
+          "period": 2,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 2,
+          "unit": "weeks"
+        }
+      },
+      "direct_transition": "Terminal"
+    },
+    "Give_xolair_vial_300_q2": {
+      "type": "MedicationOrder",
+      "reason": "asthma_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "1657212",
+          "display": "omalizumab 150 MG Injection [Xolair]"
+        }
+      ],
+      "administration": true,
+      "prescription": {
+        "dosage": {
+          "amount": 300,
+          "frequency": 1,
+          "period": 2,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 2,
+          "unit": "weeks"
+        }
+      },
+      "direct_transition": "Terminal"
+    },
+    "Give_xolair_vial_300_q4": {
+      "type": "MedicationOrder",
+      "reason": "asthma_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "1657212",
+          "display": "omalizumab 150 MG Injection [Xolair]"
+        }
+      ],
+      "administration": true,
+      "prescription": {
+        "dosage": {
+          "amount": 300,
+          "frequency": 1,
+          "period": 4,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 4,
+          "unit": "weeks"
+        }
+      },
+      "direct_transition": "Terminal"
+    },
+    "Give_xolair_vial_375_q2": {
+      "type": "MedicationOrder",
+      "reason": "asthma_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "1657212",
+          "display": "omalizumab 150 MG Injection [Xolair]"
+        }
+      ],
+      "administration": true,
+      "prescription": {
+        "dosage": {
+          "amount": 375,
+          "frequency": 1,
+          "period": 2,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 2,
+          "unit": "weeks"
+        }
+      },
+      "direct_transition": "Terminal"
+    },
+    "Give_xolair_pfs_150_q4": {
+      "type": "MedicationOrder",
+      "reason": "asthma_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "2058946",
+          "display": "1 ML omalizumab 150 MG/ML Prefilled Syringe [Xolair]"
+        }
+      ],
+      "administration": true,
+      "prescription": {
+        "dosage": {
+          "amount": 150,
+          "frequency": 1,
+          "period": 4,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 4,
+          "unit": "weeks"
+        }
+      },
+      "direct_transition": "Terminal"
+    },
+    "Give_xolair_pfs_225_q2": {
+      "type": "MedicationOrder",
+      "reason": "asthma_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "2058946",
+          "display": "1 ML omalizumab 150 MG/ML Prefilled Syringe [Xolair]"
+        }
+      ],
+      "administration": true,
+      "prescription": {
+        "dosage": {
+          "amount": 225,
+          "frequency": 1,
+          "period": 2,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 2,
+          "unit": "weeks"
+        }
+      },
+      "direct_transition": "Terminal"
+    },
+    "Give_xolair_pfs_300_q2": {
+      "type": "MedicationOrder",
+      "reason": "asthma_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "2058946",
+          "display": "1 ML omalizumab 150 MG/ML Prefilled Syringe [Xolair]"
+        }
+      ],
+      "administration": true,
+      "prescription": {
+        "dosage": {
+          "amount": 300,
+          "frequency": 1,
+          "period": 2,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 2,
+          "unit": "weeks"
+        }
+      },
+      "direct_transition": "Terminal"
+    },
+    "Give_xolair_pfs_300_q4": {
+      "type": "MedicationOrder",
+      "reason": "asthma_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "2058946",
+          "display": "1 ML omalizumab 150 MG/ML Prefilled Syringe [Xolair]"
+        }
+      ],
+      "administration": true,
+      "prescription": {
+        "dosage": {
+          "amount": 300,
+          "frequency": 1,
+          "period": 4,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 4,
+          "unit": "weeks"
+        }
+      },
+      "direct_transition": "Terminal"
+    },
+    "Give_xolair_pfs_375_q2": {
+      "type": "MedicationOrder",
+      "reason": "asthma_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "2058946",
+          "display": "1 ML omalizumab 150 MG/ML Prefilled Syringe [Xolair]"
+        }
+      ],
+      "administration": true,
+      "prescription": {
+        "dosage": {
+          "amount": 375,
+          "frequency": 1,
+          "period": 2,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 2,
+          "unit": "weeks"
+        }
+      },
+      "direct_transition": "Terminal"
+    },
+    "Give_tezspire_vial_210_q4": {
+      "type": "MedicationOrder",
+      "reason": "asthma_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "2587800",
+          "display": "1.91 ML tezepelumab-ekko 110 MG/ML Injection [Tezspire]"
+        }
+      ],
+      "administration": true,
+      "prescription": {
+        "dosage": {
+          "amount": 210,
+          "frequency": 1,
+          "period": 4,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 4,
+          "unit": "weeks"
+        }
+      },
+      "direct_transition": "Terminal"
+    },
+    "Give_tezspire_pfs_210_q4": {
+      "type": "MedicationOrder",
+      "reason": "asthma_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "2587806",
+          "display": "1.91 ML tezepelumab-ekko 110 MG/ML Prefilled Syringe [Tezspire]"
+        }
+      ],
+      "administration": true,
+      "prescription": {
+        "dosage": {
+          "amount": 210,
+          "frequency": 1,
+          "period": 4,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 4,
+          "unit": "weeks"
+        }
+      },
+      "direct_transition": "Terminal"
+    },
+    "Give_tezspire_pen_210_q4": {
+      "type": "MedicationOrder",
+      "reason": "asthma_condition",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "2628923",
+          "display": "1.91 ML tezepelumab-ekko 110 MG/ML Auto-Injector [Tezspire]"
+        }
+      ],
+      "administration": true,
+      "prescription": {
+        "dosage": {
+          "amount": 210,
+          "frequency": 1,
+          "period": 4,
+          "unit": "weeks",
+          "dose_unit": "mg"
+        },
+        "duration": {
+          "quantity": 4,
+          "unit": "weeks"
+        }
+      },
+      "direct_transition": "Terminal"
+    },
+    "Terminal": {
+      "type": "Terminal"
+    }
+  }
+}

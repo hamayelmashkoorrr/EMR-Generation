@@ -3360,6 +3360,14 @@ public class FhirR4 {
       if ("RHEUMATOLOGY".equals(clinicianSpecialty)) {
         specialtyCode = new Code("http://nucc.org/provider-taxonomy", "207RR0500X",
             "Rheumatology Physician");
+      } else if ("ALLERGY/IMMUNOLOGY".equals(clinicianSpecialty)) {
+        // [ASTHMA-PA EDIT A] allergist/immunologist (Xolair visits)
+        specialtyCode = new Code("http://nucc.org/provider-taxonomy", "207K00000X",
+            "Allergy & Immunology Physician");
+      } else if ("PULMONARY DISEASE".equals(clinicianSpecialty)) {
+        // [ASTHMA-PA EDIT A] pulmonologist (Tezspire visits)
+        specialtyCode = new Code("http://nucc.org/provider-taxonomy", "207RP1001X",
+            "Pulmonary Disease Physician");
       }
       practitionerRole.addCode(mapCodeToCodeableConcept(specialtyCode, null));
       practitionerRole.addSpecialty(mapCodeToCodeableConcept(specialtyCode, null));

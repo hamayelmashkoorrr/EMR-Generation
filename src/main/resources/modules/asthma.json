@@ -4,7 +4,10 @@
     "This module is mostly based on statistics from the AAAAI and CDC. See:",
     "http://www.aaaai.org/about-aaaai/newsroom/asthma-statistics",
     "http://www.cdc.gov/nchs/fastats/asthma.htm",
-    "http://www.cdc.gov/nchs/products/databriefs/db94.htm"
+    "http://www.cdc.gov/nchs/products/databriefs/db94.htm",
+    "--- ASTHMA-PA (2026-12) ---",
+    "TEST MODE: every patient gets asthma, childhood asthma never subsides.",
+    "Escalation_Trigger calls pulmonology/asthma_biologic_escalation.json once per patient (age 12+)."
   ],
   "states": {
     "Initial": {
@@ -39,15 +42,16 @@
     "Atopic": {
       "type": "Simple",
       "remarks": [
-        "45% of all atopic patients develop asthma. See the Atopy model for more info."
+        "45% of all atopic patients develop asthma. See the Atopy model for more info.",
+        "[ASTHMA-PA TEST MODE] 100% develop asthma (stock 45%)."
       ],
       "distributed_transition": [
         {
-          "distribution": 0.45,
-          "transition": "Asthma_Incidence"
+          "distribution": 1.0,
+          "transition": "PA_Era_Dice"
         },
         {
-          "distribution": 0.55,
+          "distribution": 0.0,
           "transition": "Terminal"
         }
       ]
@@ -58,15 +62,16 @@
         "There is a possibility that non-atopic patients develop asthma. However, ",
         "this asthma is likely more environmental and more likely to develop in ",
         "adulthood. Overall, 8-9% of the population gets asthma. In this model 6.8% ",
-        "of those patients are atopic. The remaining 1.2-2% are not."
+        "of those patients are atopic. The remaining 1.2-2% are not.",
+        "[ASTHMA-PA TEST MODE] 100% develop asthma (stock 2.3%)."
       ],
       "distributed_transition": [
         {
-          "distribution": 0.023,
-          "transition": "Asthma_Incidence"
+          "distribution": 1.0,
+          "transition": "PA_Era_Dice"
         },
         {
-          "distribution": 0.977,
+          "distribution": 0.0,
           "transition": "Terminal"
         }
       ]
@@ -343,6 +348,62 @@
       "conditional_transition": [
         {
           "condition": {
+            "condition_type": "And",
+            "conditions": [
+              {
+                "condition_type": "Attribute",
+                "attribute": "asthma_escalated",
+                "operator": "is nil"
+              },
+              {
+                "condition_type": "Age",
+                "operator": ">=",
+                "quantity": 12,
+                "unit": "years"
+              },
+              {
+                "condition_type": "Or",
+                "conditions": [
+                  {
+                    "condition_type": "And",
+                    "conditions": [
+                      {
+                        "condition_type": "Attribute",
+                        "attribute": "asthma_pa_era",
+                        "operator": "==",
+                        "value": "early"
+                      },
+                      {
+                        "condition_type": "Date",
+                        "operator": ">=",
+                        "year": 2004
+                      }
+                    ]
+                  },
+                  {
+                    "condition_type": "And",
+                    "conditions": [
+                      {
+                        "condition_type": "Attribute",
+                        "attribute": "asthma_pa_era",
+                        "operator": "==",
+                        "value": "late"
+                      },
+                      {
+                        "condition_type": "Date",
+                        "operator": ">=",
+                        "year": 2022
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "transition": "Escalation_Trigger"
+        },
+        {
+          "condition": {
             "remarks": [
               "Childhood-only asthma ends"
             ],
@@ -373,18 +434,19 @@
       "type": "Simple",
       "distributed_transition": [
         {
-          "distribution": 0.83,
+          "distribution": 1.0,
           "transition": "Childhood_Asthma_Becomes_Lifelong_Asthma"
         },
         {
-          "distribution": 0.17,
+          "distribution": 0.0,
           "transition": "Next_Wellness_Encounter"
         }
       ],
       "remarks": [
         "After a validation study, 248 children were identified as having asthma; these children were reassessed annually until age 19 years when 205 (83%) remained.",
-        "\"Remission and persistence of asthma followed from 7 to 19 years of age.\" Andersson M, Hedman L, Bjerg A, Forsberg B, Lundbäck B, Rönmark E. Pediatrics. 2013 Aug;132(2):e435-42. doi: 10.1542/peds.2013-0741.",
-        "https://www.ncbi.nlm.nih.gov/pubmed/23897917"
+        "\"Remission and persistence of asthma followed from 7 to 19 years of age.\" Andersson M, Hedman L, Bjerg A, Forsberg B, Lundb\u00e4ck B, R\u00f6nmark E. Pediatrics. 2013 Aug;132(2):e435-42. doi: 10.1542/peds.2013-0741.",
+        "https://www.ncbi.nlm.nih.gov/pubmed/23897917",
+        "[ASTHMA-PA TEST MODE] childhood asthma never subsides (stock 83% / 17%)."
       ]
     },
     "Childhood_Asthma_Becomes_Lifelong_Asthma": {
@@ -587,6 +649,60 @@
     "End_Wellness_2": {
       "type": "EncounterEnd",
       "direct_transition": "Terminal"
+    },
+    "PA_Era_Dice": {
+      "type": "Simple",
+      "remarks": [
+        "[ASTHMA-PA] When this patient may escalate to a biologic: early era (Xolair only, from 2004) or",
+        "late era (from 2022, Xolair or Tezspire). PLACEHOLDER 50/50 so both drugs get patients."
+      ],
+      "distributed_transition": [
+        {
+          "distribution": 0.5,
+          "transition": "PA_Era_Early"
+        },
+        {
+          "distribution": 0.5,
+          "transition": "PA_Era_Late"
+        }
+      ]
+    },
+    "PA_Era_Early": {
+      "type": "SetAttribute",
+      "attribute": "asthma_pa_era",
+      "value": "early",
+      "direct_transition": "Asthma_Incidence"
+    },
+    "PA_Era_Late": {
+      "type": "SetAttribute",
+      "attribute": "asthma_pa_era",
+      "value": "late",
+      "direct_transition": "Asthma_Incidence"
+    },
+    "Escalation_Trigger": {
+      "type": "Simple",
+      "remarks": [
+        "[ASTHMA-PA] Every 6 months an eligible patient (12+, era reached, not yet escalated) has a 20% chance",
+        "(PLACEHOLDER) of becoming severe/uncontrolled and starting the biologic pathway."
+      ],
+      "distributed_transition": [
+        {
+          "distribution": 0.2,
+          "transition": "Asthma_Biologic_Escalation"
+        },
+        {
+          "distribution": 0.8,
+          "transition": "Potential_Asthma_Attack"
+        }
+      ]
+    },
+    "Asthma_Biologic_Escalation": {
+      "type": "CallSubmodule",
+      "submodule": "pulmonology/asthma_biologic_escalation",
+      "direct_transition": "Maintaining_Asthma",
+      "remarks": [
+        "[ASTHMA-PA] Step-up, exacerbations, biologic and one year of follow-up."
+      ]
     }
   },
   "gmf_version": 1

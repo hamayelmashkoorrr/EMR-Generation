@@ -1,0 +1,31 @@
+{
+  "name": "Asthma visit with a allergist/immunologist",
+  "specialty": "ALLERGY/IMMUNOLOGY",
+  "remarks": [
+    "Opens an ambulatory asthma visit with a allergist/immunologist and returns with the visit STILL OPEN.",
+    "The calling module records the visit content and closes it with EncounterEnd."
+  ],
+  "gmf_version": 1,
+  "states": {
+    "Initial": {
+      "type": "Initial",
+      "direct_transition": "Asthma_Specialty_Visit"
+    },
+    "Asthma_Specialty_Visit": {
+      "type": "Encounter",
+      "encounter_class": "ambulatory",
+      "reason": "asthma_condition",
+      "codes": [
+        {
+          "system": "SNOMED-CT",
+          "code": "185347001",
+          "display": "Encounter for problem (procedure)"
+        }
+      ],
+      "direct_transition": "Terminal"
+    },
+    "Terminal": {
+      "type": "Terminal"
+    }
+  }
+}

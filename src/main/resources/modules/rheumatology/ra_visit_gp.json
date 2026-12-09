@@ -1,0 +1,31 @@
+{
+  "name": "RA visit with a general practitioner",
+  "specialty": "GENERAL PRACTICE",
+  "remarks": [
+    "[RA-PA v4] Opens an ambulatory RA visit with a general practitioner and returns with the visit STILL OPEN.",
+    "The calling module orders the biologic in this visit and closes it with EncounterEnd."
+  ],
+  "gmf_version": 1,
+  "states": {
+    "Initial": {
+      "type": "Initial",
+      "direct_transition": "RA_GP_Visit"
+    },
+    "RA_GP_Visit": {
+      "type": "Encounter",
+      "encounter_class": "ambulatory",
+      "reason": "ra_condition",
+      "codes": [
+        {
+          "system": "SNOMED-CT",
+          "code": "185347001",
+          "display": "Encounter for problem (procedure)"
+        }
+      ],
+      "direct_transition": "Terminal"
+    },
+    "Terminal": {
+      "type": "Terminal"
+    }
+  }
+}

@@ -76,6 +76,10 @@ public class CoverageRecord implements Serializable {
     this.planHistory.add(planRecord);
     // Set the person's insurance status.
     person.attributes.put(Person.INSURANCE_STATUS, newPlan.getInsuranceStatus());
+    // [ASTHMA-PA EDIT B] Expose the payer's name (e.g. "Cigna Commercial") to GMF modules so a
+    // module can choose pharmacy-benefit vs medical-benefit dosing with an Attribute condition on
+    // "payer_name". Updated every time the plan changes, including a switch to NO_INSURANCE.
+    person.attributes.put("payer_name", newPlan.getPayer().getName());
   }
 
   /**
